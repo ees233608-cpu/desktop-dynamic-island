@@ -1,0 +1,403 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>视频播放</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; user-select: none; }
+    html, body {
+      width: 100%; height: 100%; overflow: hidden;
+      background: #000; color: #e2e8f0;
+      font-family: "Microsoft YaHei UI", "Segoe UI", system-ui, sans-serif;
+      display: flex; flex-direction: column;
+    }
+    .titlebar {
+      height: 36px; flex-shrink: 0;
+      background: #14171f;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 0 6px 0 14px;
+      -webkit-app-region: drag;
+    }
+    .title-text {
+      font-size: 12.5px; font-weight: 500; color: #cbd5e1;
+      white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+      max-width: 70%;
+    }
+    .win-btns {
+      display: flex; align-items: center; gap: 2px;
+      -webkit-app-region: no-drag;
+    }
+    .win-btn {
+      width: 34px; height: 28px; border: none; border-radius: 6px;
+      background: transparent; color: #94a3b8;
+      cursor: pointer;
+      display: inline-flex; align-items: center; justify-content: center;
+      transition: background 0.14s ease, color 0.14s ease;
+    }
+    .win-btn svg { width: 14px; height: 14px; }
+    .win-btn:hover { background: rgba(255, 255, 255, 0.09); color: #fff; }
+    .win-btn.close:hover { background: #ef4444; color: #fff; }
+    .win-btn.active { color: #f97316; background: rgba(249, 115, 22, 0.14); }
+
+    .stage {
+      flex: 1; min-height: 0; position: relative;
+      background: #000;
+      display: flex; align-items: center; justify-content: center;
+    }
+    video {
+      width: 100%; height: 100%; object-fit: contain;
+      outline: none; cursor: pointer;
+    }
+    .controls {
+      flex-shrink: 0;
+      background: #14171f;
+      border-top: 1px solid rgba(255, 255, 255, 0.06);
+      padding: 8px 18px 12px;
+      display: flex; flex-direction: column; gap: 9px;
+      position: relative;
+    }
+    .seek-wrap {
+      width: 100%; height: 14px;
+      display: flex; align-items: center; cursor: pointer; position: relative;
+    }
+    .seek-track {
+      width: 100%; height: 3.5px; border-radius: 999px;
+      background: rgba(255, 255, 255, 0.18); position: relative;
+    }
+    .seek-fill {
+      height: 100%; width: 0%; border-radius: 999px;
+      background: #f97316;
+      position: relative;
+    }
+    .seek-thumb {
+      width: 11px; height: 11px; border-radius: 50%;
+      background: #fff; border: 2px solid #f97316;
+      position: absolute; right: -5.5px; top: 50%; transform: translateY(-50%);
+      box-shadow: 0 0 6px rgba(249, 115, 22, 0.65);
+    }
+    .bar-row {
+      display: flex; align-items: center; justify-content: space-between; gap: 12px;
+    }
+    .bar-left, .bar-right {
+      display: flex; align-items: center; gap: 10px;
+    }
+    .ctrl-btn {
+      border: 1px solid transparent; background: transparent; color: #cbd5e1;
+      font-size: 12px; font-weight: 500; cursor: pointer;
+      height: 30px; min-width: 30px; padding: 0 6px; border-radius: 8px;
+      display: inline-flex; align-items: center; justify-content: center; gap: 5px;
+      transition: background 0.14s ease, color 0.14s ease, border-color 0.14s ease;
+    }
+    .ctrl-btn svg { width: 16px; height: 16px; flex-shrink: 0; }
+    .ctrl-btn:hover { background: rgba(255, 255, 255, 0.09); color: #fff; }
+    .ctrl-btn.speed-open {
+      background: rgba(249, 115, 22, 0.12);
+      border-color: rgba(249, 115, 22, 0.55);
+      color: #f97316;
+    }
+    .time-txt {
+      font-size: 12px; color: #94a3b8; font-variant-numeric: tabular-nums;
+      letter-spacing: 0.02em;
+    }
+
+    /* Sleek custom volume slider matching seek bar */
+    .vol-wrap {
+      width: 74px; height: 16px;
+      display: flex; align-items: center; cursor: pointer; position: relative;
+    }
+    .vol-track {
+      width: 100%; height: 3.5px; border-radius: 999px;
+      background: rgba(255, 255, 255, 0.2); position: relative;
+    }
+    .vol-fill {
+      height: 100%; width: 85%; border-radius: 999px;
+      background: #f97316; position: relative;
+    }
+    .vol-thumb {
+      width: 10px; height: 10px; border-radius: 50%;
+      background: #fff; border: 2px solid #f97316;
+      position: absolute; right: -5px; top: 50%; transform: translateY(-50%);
+    }
+
+    /* Speed Popup Menu (Matches Screenshot 2) */
+    .speed-wrap { position: relative; }
+    .speed-menu {
+      position: absolute;
+      bottom: calc(100% + 10px);
+      right: 0;
+      width: 104px;
+      padding: 6px;
+      border-radius: 12px;
+      background: rgba(24, 28, 36, 0.96);
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.6);
+      backdrop-filter: blur(12px);
+      display: flex; flex-direction: column; gap: 2px;
+      z-index: 30;
+    }
+    .speed-menu.hidden { display: none; }
+    .speed-opt {
+      width: 100%; height: 30px; padding: 0 10px;
+      border: none; border-radius: 8px;
+      background: transparent; color: #cbd5e1;
+      font-size: 12.5px; font-variant-numeric: tabular-nums;
+      display: flex; align-items: center; justify-content: space-between;
+      cursor: pointer;
+    }
+    .speed-opt:hover { background: rgba(255, 255, 255, 0.08); color: #fff; }
+    .speed-opt.active { color: #f97316; font-weight: 600; }
+  </style>
+</head>
+<body>
+  <div class="titlebar">
+    <span id="videoTitle" class="title-text">视频播放</span>
+    <div class="win-btns">
+      <button id="btnPin" class="win-btn" title="窗口置顶">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M12 17v5"/><path d="M9 10.76a2 2 0 0 1-1.11 1.79l-1.78.9A2 2 0 0 0 5 15.24V16h14v-.76a2 2 0 0 0-1.11-1.79l-1.78-.9A2 2 0 0 1 15 10.76V7a1 1 0 0 1 1-1 2 2 0 0 0 0-4H8a2 2 0 0 0 0 4 1 1 0 0 1 1 1z"/></svg>
+      </button>
+      <button id="btnMin" class="win-btn" title="最小化">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><line x1="5" y1="12" x2="19" y2="12"/></svg>
+      </button>
+      <button id="btnMax" class="win-btn" title="最大化/还原">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="5" width="14" height="14" rx="1.8"/></svg>
+      </button>
+      <button id="btnClose" class="win-btn close" title="关闭">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><line x1="6" y1="6" x2="18" y2="18"/><line x1="18" y1="6" x2="6" y2="18"/></svg>
+      </button>
+    </div>
+  </div>
+
+  <div class="stage">
+    <video id="vid" playsinline></video>
+  </div>
+
+  <div class="controls">
+    <div id="seekWrap" class="seek-wrap">
+      <div class="seek-track">
+        <div id="seekFill" class="seek-fill"><div class="seek-thumb"></div></div>
+      </div>
+    </div>
+    <div class="bar-row">
+      <div class="bar-left">
+        <button id="btnPlay" class="ctrl-btn" title="播放/暂停 (空格)">
+          <svg id="icoPlay" viewBox="0 0 24 24" fill="currentColor"><path d="M7 5.2v13.6c0 .7.8 1.2 1.4.8l10.6-6.8c.6-.4.6-1.2 0-1.6L8.4 4.4C7.8 4 7 4.5 7 5.2z"/></svg>
+          <svg id="icoPause" style="display:none;" viewBox="0 0 24 24" fill="currentColor"><rect x="6" y="4.5" width="4" height="15" rx="1.3"/><rect x="14" y="4.5" width="4" height="15" rx="1.3"/></svg>
+        </button>
+        <span id="timeTxt" class="time-txt">00:00 / 00:00</span>
+      </div>
+      <div class="bar-right">
+        <button id="btnMute" class="ctrl-btn" title="静音">
+          <svg id="icoVolOn" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M15.5 8.5a5 5 0 0 1 0 7"/><path d="M19 5a10 10 0 0 1 0 14"/></svg>
+          <svg id="icoVolOff" style="display:none;" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><line x1="23" y1="9" x2="17" y2="15"/><line x1="17" y1="9" x2="23" y2="15"/></svg>
+        </button>
+        <div id="volWrap" class="vol-wrap" title="调节音量">
+          <div class="vol-track"><div id="volFill" class="vol-fill"><div class="vol-thumb"></div></div></div>
+        </div>
+        <div class="speed-wrap">
+          <button id="btnSpeed" class="ctrl-btn" style="padding:0 10px;" title="播放倍速">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M12 14l4-4"/><path d="M3.34 19a10 10 0 1 1 17.32 0"/></svg>
+            <span id="speedLbl">1×</span>
+          </button>
+          <div id="speedMenu" class="speed-menu hidden"></div>
+        </div>
+        <button id="btnPip" class="ctrl-btn" title="画中画小窗">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="15" rx="2"/><rect x="12" y="11" width="7" height="5" rx="1" fill="currentColor" stroke="none"/></svg>
+        </button>
+        <button id="btnFull" class="ctrl-btn" title="全屏">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M8 3H5a2 2 0 0 0-2 2v3"/><path d="M21 8V5a2 2 0 0 0-2-2h-3"/><path d="M3 16v3a2 2 0 0 0 2 2h3"/><path d="M16 21h3a2 2 0 0 0 2-2v-3"/></svg>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const vid = document.getElementById('vid');
+    const titleEl = document.getElementById('videoTitle');
+    const btnPlay = document.getElementById('btnPlay');
+    const icoPlay = document.getElementById('icoPlay');
+    const icoPause = document.getElementById('icoPause');
+    const timeTxt = document.getElementById('timeTxt');
+    const seekWrap = document.getElementById('seekWrap');
+    const seekFill = document.getElementById('seekFill');
+    const btnMute = document.getElementById('btnMute');
+    const icoVolOn = document.getElementById('icoVolOn');
+    const icoVolOff = document.getElementById('icoVolOff');
+    const volWrap = document.getElementById('volWrap');
+    const volFill = document.getElementById('volFill');
+    const btnSpeed = document.getElementById('btnSpeed');
+    const speedLbl = document.getElementById('speedLbl');
+    const speedMenu = document.getElementById('speedMenu');
+    const btnPip = document.getElementById('btnPip');
+    const btnFull = document.getElementById('btnFull');
+    const btnPin = document.getElementById('btnPin');
+
+    let curVideoId = '';
+    let pendingResume = 0;
+    const speeds = [0.5, 0.75, 1, 1.25, 1.5, 2];
+    let curSpeed = 1;
+
+    function fmtTime(sec) {
+      if (!Number.isFinite(sec) || sec < 0) return '00:00';
+      const s = Math.floor(sec);
+      const m = Math.floor(s / 60);
+      const r = s % 60;
+      return `${String(m).padStart(2, '0')}:${String(r).padStart(2, '0')}`;
+    }
+
+    function reportProgress() {
+      if (!curVideoId || !vid.duration || !Number.isFinite(vid.duration)) return;
+      const pct = Math.max(0, Math.min(1, vid.currentTime / vid.duration));
+      if (window.videoPlayerAPI) window.videoPlayerAPI.saveProgress({ id: curVideoId, progress: pct });
+    }
+
+    function updateUi() {
+      icoPlay.style.display = vid.paused ? 'block' : 'none';
+      icoPause.style.display = vid.paused ? 'none' : 'block';
+      const dur = vid.duration || 0;
+      const cur = vid.currentTime || 0;
+      timeTxt.textContent = `${fmtTime(cur)} / ${fmtTime(dur)}`;
+      const pct = dur > 0 ? (cur / dur) * 100 : 0;
+      seekFill.style.width = `${Math.max(0, Math.min(100, pct))}%`;
+    }
+
+    function updateVolUi() {
+      const muted = vid.muted || vid.volume <= 0.001;
+      icoVolOn.style.display = muted ? 'none' : 'block';
+      icoVolOff.style.display = muted ? 'block' : 'none';
+      volFill.style.width = `${muted ? 0 : Math.round(vid.volume * 100)}%`;
+    }
+
+    function togglePlay() {
+      if (vid.paused) vid.play().catch(() => {});
+      else vid.pause();
+    }
+
+    vid.addEventListener('click', togglePlay);
+    vid.addEventListener('dblclick', () => {
+      if (document.fullscreenElement) document.exitFullscreen();
+      else document.documentElement.requestFullscreen().catch(() => {});
+    });
+    vid.addEventListener('play', updateUi);
+    vid.addEventListener('pause', () => { updateUi(); reportProgress(); });
+    vid.addEventListener('timeupdate', updateUi);
+    vid.addEventListener('loadedmetadata', () => {
+      if (pendingResume > 0.01 && pendingResume < 0.96 && vid.duration) {
+        vid.currentTime = pendingResume * vid.duration;
+      }
+      pendingResume = 0;
+      vid.playbackRate = curSpeed;
+      updateUi();
+      vid.play().catch(() => {});
+    });
+    btnPlay.addEventListener('click', togglePlay);
+
+    let draggingSeek = false;
+    function applySeek(clientX) {
+      const rect = seekWrap.getBoundingClientRect();
+      const ratio = Math.max(0, Math.min(1, (clientX - rect.left) / rect.width));
+      if (vid.duration) vid.currentTime = ratio * vid.duration;
+      updateUi();
+    }
+    seekWrap.addEventListener('pointerdown', (e) => {
+      draggingSeek = true;
+      seekWrap.setPointerCapture(e.pointerId);
+      applySeek(e.clientX);
+    });
+    seekWrap.addEventListener('pointermove', (e) => { if (draggingSeek) applySeek(e.clientX); });
+    seekWrap.addEventListener('pointerup', () => { draggingSeek = false; reportProgress(); });
+
+    vid.volume = 0.85;
+    updateVolUi();
+    let draggingVol = false;
+    function applyVol(clientX) {
+      const rect = volWrap.getBoundingClientRect();
+      const ratio = Math.max(0, Math.min(1, (clientX - rect.left) / rect.width));
+      vid.muted = false;
+      vid.volume = ratio;
+      updateVolUi();
+    }
+    volWrap.addEventListener('pointerdown', (e) => {
+      draggingVol = true;
+      volWrap.setPointerCapture(e.pointerId);
+      applyVol(e.clientX);
+    });
+    volWrap.addEventListener('pointermove', (e) => { if (draggingVol) applyVol(e.clientX); });
+    volWrap.addEventListener('pointerup', () => { draggingVol = false; });
+    btnMute.addEventListener('click', () => { vid.muted = !vid.muted; updateVolUi(); });
+
+    function renderSpeedMenu() {
+      speedMenu.innerHTML = '';
+      speeds.forEach((sp) => {
+        const b = document.createElement('button');
+        b.type = 'button';
+        b.className = `speed-opt${sp === curSpeed ? ' active' : ''}`;
+        b.innerHTML = `<span>${sp}×</span><span>${sp === curSpeed ? '✓' : ''}</span>`;
+        b.addEventListener('click', (e) => {
+          e.stopPropagation();
+          curSpeed = sp;
+          vid.playbackRate = sp;
+          speedLbl.textContent = `${sp}×`;
+          speedMenu.classList.add('hidden');
+          btnSpeed.classList.remove('speed-open');
+          renderSpeedMenu();
+        });
+        speedMenu.appendChild(b);
+      });
+    }
+    renderSpeedMenu();
+    btnSpeed.addEventListener('click', (e) => {
+      e.stopPropagation();
+      const willOpen = speedMenu.classList.contains('hidden');
+      speedMenu.classList.toggle('hidden', !willOpen);
+      btnSpeed.classList.toggle('speed-open', willOpen);
+    });
+    document.addEventListener('click', () => {
+      speedMenu.classList.add('hidden');
+      btnSpeed.classList.remove('speed-open');
+    });
+
+    btnPip.addEventListener('click', () => {
+      if (document.pictureInPictureElement) document.exitPictureInPicture().catch(() => {});
+      else if (vid.requestPictureInPicture) vid.requestPictureInPicture().catch(() => {});
+    });
+    btnFull.addEventListener('click', () => {
+      if (document.fullscreenElement) document.exitFullscreen();
+      else document.documentElement.requestFullscreen().catch(() => {});
+    });
+
+    btnPin.addEventListener('click', () => {
+      btnPin.classList.toggle('active');
+      window.videoPlayerAPI.winAction('toggle-pin');
+    });
+    document.getElementById('btnMin').addEventListener('click', () => window.videoPlayerAPI.winAction('minimize'));
+    document.getElementById('btnMax').addEventListener('click', () => window.videoPlayerAPI.winAction('maximize'));
+    document.getElementById('btnClose').addEventListener('click', () => {
+      reportProgress();
+      window.videoPlayerAPI.winAction('close');
+    });
+
+    document.addEventListener('keydown', (e) => {
+      if (e.code === 'Space') { e.preventDefault(); togglePlay(); }
+      else if (e.code === 'ArrowRight') { vid.currentTime = Math.min(vid.duration || 0, vid.currentTime + 5); }
+      else if (e.code === 'ArrowLeft') { vid.currentTime = Math.max(0, vid.currentTime - 5); }
+      else if (e.code === 'Escape' && document.fullscreenElement) { document.exitFullscreen(); }
+    });
+
+    setInterval(reportProgress, 5000);
+    window.addEventListener('beforeunload', reportProgress);
+
+    if (window.videoPlayerAPI && window.videoPlayerAPI.onInit) {
+      window.videoPlayerAPI.onInit((data) => {
+        if (!data) return;
+        curVideoId = data.id || '';
+        pendingResume = Number(data.progress) || 0;
+        titleEl.textContent = data.title || '视频播放';
+        document.title = data.title || '视频播放';
+        vid.src = data.fileUrl;
+      });
+    }
+  </script>
+</body>
+</html>

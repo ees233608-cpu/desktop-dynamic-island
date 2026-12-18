@@ -1,0 +1,60 @@
+{
+  "name": "desktop-dynamic-island",
+  "version": "2.0.0",
+  "description": "Windows 桌面灵动岛插件 - 仿 iPhone Dynamic Island 桌面交互小组件",
+  "main": "main.js",
+  "author": "路人甲",
+  "scripts": {
+    "start": "electron .",
+    "dist": "electron-builder --win --x64"
+  },
+  "build": {
+    "appId": "com.lurenjia.desktopisland",
+    "productName": "桌面灵动岛",
+    "directories": {
+      "output": "dist"
+    },
+    "files": [
+      "main.js",
+      "preload.js",
+      "preload-tray.js",
+      "preload-video.js",
+      "package.json",
+      "src/**/*",
+      "assets/**/*",
+      "helpers/**/*",
+      "renderer/**/*",
+      "使用说明.md"
+    ],
+    "win": {
+      "target": [
+        {
+          "target": "nsis",
+          "arch": [
+            "x64"
+          ]
+        }
+      ],
+      "icon": "assets/island-app-v3.ico",
+      "signAndEditExecutable": true,
+      "sign": null
+    },
+    "nsis": {
+      "oneClick": false,
+      "allowToChangeInstallationDirectory": true,
+      "createDesktopShortcut": true,
+      "createStartMenuShortcut": true,
+      "shortcutName": "桌面灵动岛",
+      "installerLanguages": [
+        "zh_CN"
+      ],
+      "language": "2052",
+      "deleteAppDataOnUninstall": false,
+      "menuCategory": false
+    }
+  },
+  "devDependencies": {
+    "electron": "31.7.7",
+    "electron-builder": "^24.13.3"
+  }
+}

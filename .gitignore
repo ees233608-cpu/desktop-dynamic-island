@@ -1,0 +1,33 @@
+# 依赖与构建产物
+node_modules/
+dist/
+build/
+*.log
+npm-debug.log*
+
+# 运行时个人数据（切勿入库）
+data/
+shelf/
+videos/
+runtime/
+snapshots/
+data.json
+config.json
+
+# 环境变量与密钥
+.env
+.env.*
+*.key
+*.pem
+
+# 系统杂项
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# 大文件 / 分发产物请放到 GitHub Releases，不要放进仓库
+*.exe
+*.msi
+*.zip
+*.7z
+*.asar

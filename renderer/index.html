@@ -1,0 +1,1907 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>桌面灵动岛</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <div id="stage" class="stage">
+    <!-- Main morphing Dynamic Island container -->
+    <div id="island" class="island state-pill" role="region" aria-label="桌面灵动岛">
+
+      <!-- ====== 1. COLLAPSED PILL VIEW (Matches Screenshot 1) ====== -->
+      <div id="pillView" class="pill-view">
+        <button id="pillMediaBtn" class="media-disc pill-disc" title="播放 / 暂停">
+          <img id="pillCoverImg" class="disc-img" alt="" />
+          <span class="disc-scrim">
+            <svg id="pillPlayIcon" class="icon-play" viewBox="0 0 24 24" fill="currentColor">
+              <path d="M8.5 5.6v12.8c0 .8.9 1.3 1.6.9l10.2-6.4c.6-.4.6-1.4 0-1.8L10.1 4.7c-.7-.4-1.6.1-1.6.9z"/>
+            </svg>
+            <svg id="pillPauseIcon" class="icon-pause hidden" viewBox="0 0 24 24" fill="currentColor">
+              <rect x="6.5" y="5" width="4" height="14" rx="1.4"/>
+              <rect x="13.5" y="5" width="4" height="14" rx="1.4"/>
+            </svg>
+          </span>
+        </button>
+
+        <div class="pill-info">
+          <div id="pillTitleWrap" class="pill-title-marquee">
+            <div id="pillTitleTrack" class="marquee-track">
+              <span id="pillTitle" class="pill-title-span">灵动岛</span>
+            </div>
+          </div>
+          <div class="pill-sub">
+            <span id="pillDot" class="cat-dot cat-work"></span>
+            <span id="pillSubText" class="pill-sub-text">工作 待进行</span>
+          </div>
+        </div>
+
+        <!-- Live Activity right-side badge (timer countdown or animated music waveform) -->
+        <div id="pillTimerBadge" class="pill-timer-badge hidden">
+          <span class="timer-pulse-dot"></span>
+          <span id="pillTimerText">25:00</span>
+        </div>
+
+        <div id="pillWave" class="wave-bars hidden" aria-hidden="true">
+          <span></span><span></span><span></span><span></span>
+        </div>
+        <div id="pillRightWidget" class="pill-right-widget hidden" aria-hidden="true"></div>
+        <span id="pillPrivacyDot" class="pill-privacy-dot hidden" title="麦克风/摄像头使用中"></span>
+      </div>
+
+      <!-- ====== 2. EPHEMERAL LIVE HUD TOAST (Volume / Battery / USB / Audio / Screenshot / Reminder) ====== -->
+      <div id="hudView" class="hud-view hidden">
+        <div id="hudMultiCols" class="hud-multi-cols hidden"></div>
+        <div id="hudIcon" class="hud-icon"></div>
+        <div class="hud-body">
+          <div id="hudTitle" class="hud-title"></div>
+          <div id="hudBarWrap" class="hud-bar-wrap hidden">
+            <div id="hudBarFill" class="hud-bar-fill"></div>
+          </div>
+        </div>
+        <div id="hudValue" class="hud-value"></div>
+        <button id="hudActionBtn" class="hud-action-btn hidden">存中转站</button>
+        <button id="hudCloseBtn" class="hud-close-btn hidden" title="关闭">×</button>
+      </div>
+
+      <!-- ====== 3. FILE DROP OVERLAY ====== -->
+      <div id="dropOverlay" class="drop-overlay hidden">
+        <div class="drop-ring">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M12 3v12m0 0l-4-4m4 4l4-4"/>
+            <path d="M4 17v2a2 2 0 002 2h12a2 2 0 002-2v-2"/>
+          </svg>
+          <span>松手存入灵动中转站</span>
+        </div>
+      </div>
+
+      <!-- ====== 4. EXPANDED CARD VIEW (Matches Screenshot 2) ====== -->
+      <div id="expandedView" class="expanded-view">
+        <!-- Top Header Bar (Draggable area in whitespace) -->
+        <div id="cardHeader" class="card-header">
+          <div class="clock-block">
+            <div class="clock-top-row">
+              <span id="clockTime" class="clock-time">17:24</span>
+              <button id="weatherPill" class="weather-pill hidden" title="点击刷新天气">
+                <span id="weatherIcon">☀️</span>
+                <span id="weatherTemp">18°</span>
+                <span id="weatherAqi" class="weather-aqi">优</span>
+              </button>
+            </div>
+            <div id="clockDate" class="clock-date">12月15日 周二</div>
+            <div id="worldClockPopover" class="world-clock-popover hidden"></div>
+          </div>
+
+          <div class="header-controls">
+            <!-- 7-page indicator dots -->
+            <div class="page-dots" role="tablist" aria-label="切换灵动岛面板">
+              <button class="page-dot active" data-page="0" title="待办任务"></button>
+              <button class="page-dot" data-page="1" title="媒体与控制"></button>
+              <button class="page-dot" data-page="2" title="专注与中转站"></button>
+              <button class="page-dot" data-page="3" title="工具中心"></button>
+              <button class="page-dot" data-page="4" title="行情看板"></button>
+              <button class="page-dot" data-page="5" title="知识与视频库"></button>
+              <button class="page-dot" data-page="6" title="快捷工具箱"></button>
+            </div>
+            <span id="micPrivacyDot" class="mic-privacy-dot hidden" title="麦克风正在使用中"></span>
+
+            <!-- Header circular mini media control -->
+            <button id="headerMediaBtn" class="media-disc header-disc" title="播放 / 暂停（右键切换音乐页）">
+              <img id="headerCoverImg" class="disc-img" alt="" />
+              <span class="disc-scrim">
+                <svg id="headerPlayIcon" class="icon-play" viewBox="0 0 24 24" fill="currentColor">
+                  <path d="M8.5 5.6v12.8c0 .8.9 1.3 1.6.9l10.2-6.4c.6-.4.6-1.4 0-1.8L10.1 4.7c-.7-.4-1.6.1-1.6.9z"/>
+                </svg>
+                <svg id="headerPauseIcon" class="icon-pause hidden" viewBox="0 0 24 24" fill="currentColor">
+                  <rect x="6.5" y="5" width="4" height="14" rx="1.4"/>
+                  <rect x="13.5" y="5" width="4" height="14" rx="1.4"/>
+                </svg>
+              </span>
+            </button>
+
+            <!-- Pin button (keep expanded) -->
+            <button id="pinBtn" class="icon-btn" title="固定展开 / 取消固定">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M12 17v5"/>
+                <path d="M9 10.76a2 2 0 0 1-1.11 1.79l-1.78.9A2 2 0 0 0 5 15.24V16a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1v-.76a2 2 0 0 0-1.11-1.79l-1.78-.9A2 2 0 0 1 15 10.76V7a1 1 0 0 1 1-1 2 2 0 0 0 0-4H8a2 2 0 0 0 0 4 1 1 0 0 1 1 1z"/>
+              </svg>
+            </button>
+
+            <!-- Settings gear button -->
+            <button id="settingsBtn" class="icon-btn" title="设置（右键快速切换 亮白 / 极黑）">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                <circle cx="12" cy="12" r="3"/>
+                <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9c.26.6.85 1 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/>
+              </svg>
+            </button>
+          </div>
+        </div>
+
+        <!-- ===== MAIN PAGES CONTAINER ===== -->
+        <div id="pagesContainer" class="pages-container">
+
+          <!-- PAGE 0: TASK CARD (Exact match to Screenshot 2) -->
+          <section id="pageTasks" class="page active">
+            <div id="taskHeroView" class="task-hero">
+              <div class="task-kicker-row">
+                <div id="taskProgressSegs" class="task-progress-segs" aria-label="任务进度"></div>
+                <span id="taskKicker" class="task-kicker hidden">第一项待完成任务</span>
+                <div class="kicker-right">
+                  <span id="taskPagerCount" class="task-progress-count">1/3</span>
+                  <button id="openCheckinHeroBtn" class="kicker-checkin-btn" title="查看每日工作打卡记录">
+                    <span class="checkin-dot"></span>
+                    <span id="heroCheckinText">打卡 0</span>
+                  </button>
+                </div>
+              </div>
+
+              <h1 id="taskTitle" class="task-title">暂无任务</h1>
+
+              <div class="task-meta">
+                <span id="taskDot" class="cat-dot cat-work"></span>
+                <span id="taskMetaText">工作 待进行</span>
+                <span id="taskRepeatBadge" class="repeat-badge hidden">🔁 每日循环</span>
+                <span id="taskRemindBadge" class="remind-badge hidden">⏰ 09:00</span>
+              </div>
+
+              <div id="taskNote" class="task-note"></div>
+
+              <div class="task-actions">
+                <button id="completeTaskBtn" class="btn-primary-pill">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round">
+                    <polyline points="20 6 9 17 4 12"/>
+                  </svg>
+                  <span>标记完成</span>
+                </button>
+                <button id="openTaskListBtn" class="btn-ghost-action">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/>
+                    <polyline points="15 3 21 3 21 9"/>
+                    <line x1="10" y1="14" x2="21" y2="3"/>
+                  </svg>
+                  <span>任务清单</span>
+                </button>
+                <div id="taskPager" class="task-pager-circles hidden" aria-label="切换待办任务">
+                  <button id="prevTaskBtn" type="button" class="circle-nav-btn" title="上一项任务">
+                    <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
+                      <path d="M9.8 3.6 5.4 8l4.4 4.4" />
+                    </svg>
+                  </button>
+                  <button id="nextTaskBtn" type="button" class="circle-nav-btn" title="下一项任务">
+                    <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
+                      <path d="M6.2 3.6 10.6 8l-4.4 4.4" />
+                    </svg>
+                  </button>
+                </div>
+              </div>
+            </div>
+
+            <!-- Empty state when all tasks are done -->
+            <div id="taskEmptyView" class="task-empty hidden">
+              <div class="empty-check">✓</div>
+              <div class="empty-title">所有待办任务已完成</div>
+              <div class="empty-sub">今日已完成任务已自动计入打卡记录</div>
+              <div class="task-actions">
+                <button id="emptyCheckinBtn" class="btn-primary-pill">
+                  <span>📅 查看打卡</span>
+                </button>
+                <button id="emptyOpenListBtn" class="btn-ghost-action">
+                  <span>↗ 任务清单</span>
+                </button>
+              </div>
+            </div>
+
+            <!-- Transparent Full-Body 草地牛 IP Mascot Stage（任务页共用：有待办 / 全部完成 都显示） -->
+            <div id="cowMascotStage" class="cow-mascot-stage" title="点我互动换动作">
+              <span id="cowBubble" class="cow-bubble hidden"></span>
+              <img id="cowSprite" class="cow-sprite anim-idle" src="assets/cow/cool.png" alt="小奶牛" draggable="false" />
+              <span class="cow-shadow"></span>
+            </div>
+          </section>
+
+          <!-- PAGE 1: APPLE DYNAMIC ISLAND MEDIA PLAYER (2A Compact Single-Row + Glass Pill Sliders) -->
+          <section id="pageMedia" class="page">
+            <div class="media-hero-card">
+              <div class="media-card-top">
+                <div class="media-art-wrap">
+                  <img id="mediaArtImg" class="media-art-img" alt="" />
+                  <div id="mediaGlow" class="media-art-glow"></div>
+                </div>
+                <div class="media-meta">
+                  <div class="media-badge-row hidden">
+                    <span id="mediaStatusBadge" class="media-status-badge">等待播放</span>
+                    <div id="mediaEqualizer" class="wave-bars wave-lg paused">
+                      <span></span><span></span><span></span><span></span><span></span>
+                    </div>
+                  </div>
+                  <div id="mediaTitle" class="media-title">未检测到正在播放的媒体</div>
+                  <div id="mediaArtist" class="media-artist">支持网易云 / QQ音乐 / Spotify / 浏览器音视频</div>
+                </div>
+              </div>
+
+              <div class="media-controls-row">
+                <button id="mediaPrevBtn" class="media-ctrl-btn" title="上一曲">
+                  <svg viewBox="0 0 24 24" fill="currentColor">
+                    <path d="M6 5h2v14H6zm3.5 7 9.5 6V6z"/>
+                  </svg>
+                </button>
+                <button id="mediaPlayPauseBtn" class="media-play-main" title="播放 / 暂停">
+                  <svg id="mediaBigPlay" viewBox="0 0 24 24" fill="currentColor">
+                    <path d="M8 5.2v13.6c0 .8.9 1.3 1.6.9l10.8-6.8c.6-.4.6-1.4 0-1.8L9.6 4.3c-.7-.4-1.6.1-1.6.9z"/>
+                  </svg>
+                  <svg id="mediaBigPause" class="hidden" viewBox="0 0 24 24" fill="currentColor">
+                    <rect x="6" y="4.5" width="4.2" height="15" rx="1.5"/>
+                    <rect x="13.8" y="4.5" width="4.2" height="15" rx="1.5"/>
+                  </svg>
+                </button>
+                <button id="mediaNextBtn" class="media-ctrl-btn" title="下一曲">
+                  <svg viewBox="0 0 24 24" fill="currentColor">
+                    <path d="M16 5h2v14h-2zM5 18l9.5-6L5 6z"/>
+                  </svg>
+                </button>
+              </div>
+            </div>
+
+            <div class="control-cards-grid">
+              <div class="glass-pill-slider" id="volPillWrap">
+                <div id="volFillBar" class="glass-pill-fill" style="width: 50%"></div>
+                <div class="glass-pill-content">
+                  <button id="muteBtn" class="vol-icon-btn" title="静音 / 取消静音">
+                    <svg id="volIconOn" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                      <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/>
+                      <path d="M15.54 8.46a5 5 0 0 1 0 7.07"/>
+                      <path d="M19.07 4.93a10 10 0 0 1 0 14.14"/>
+                    </svg>
+                    <svg id="volIconMute" class="hidden" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                      <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/>
+                      <line x1="23" y1="9" x2="17" y2="15"/>
+                      <line x1="17" y1="9" x2="23" y2="15"/>
+                    </svg>
+                  </button>
+                  <span class="control-pill-name">音量</span>
+                  <span id="volumeVal" class="volume-val">50%</span>
+                </div>
+                <input id="volumeSlider" type="range" min="0" max="100" value="50" class="glass-pill-range" aria-label="系统音量" />
+              </div>
+
+              <div class="glass-pill-slider" id="brightPillWrap">
+                <div id="brightFillBar" class="glass-pill-fill" style="width: 50%"></div>
+                <div class="glass-pill-content">
+                  <span class="vol-icon-btn" title="屏幕亮度">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                      <circle cx="12" cy="12" r="4"/>
+                      <path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/>
+                    </svg>
+                  </span>
+                  <span class="control-pill-name">亮度</span>
+                  <span id="mediaBrightVal" class="volume-val">50%</span>
+                </div>
+                <input id="mediaBrightSlider" type="range" min="0" max="100" value="50" class="glass-pill-range" aria-label="屏幕亮度" />
+              </div>
+            </div>
+
+            <!-- System Telemetry Strip (Moved from Page 3 to Page 2 Bottom) -->
+            <div class="stats-strip stats-unified">
+              <div class="stat-seg">
+                <span class="stat-dot dot-cpu"></span>
+                <span class="stat-k">CPU</span>
+                <span id="statCpu" class="stat-v">0%</span>
+              </div>
+              <div class="stat-seg">
+                <span class="stat-dot dot-ram"></span>
+                <span class="stat-k">内存</span>
+                <span id="statRam" class="stat-v">0%</span>
+              </div>
+              <div class="stat-seg">
+                <span class="stat-dot dot-down"></span>
+                <span class="stat-k">↓</span>
+                <span id="statNetDown" class="stat-v">0K</span>
+              </div>
+              <div class="stat-seg">
+                <span class="stat-dot dot-up"></span>
+                <span class="stat-k">↑</span>
+                <span id="statNetUp" class="stat-v">0K</span>
+              </div>
+            </div>
+          </section>
+
+          <!-- PAGE 2: FOCUS TIMER + SYSTEM LIVE STATS + DROP SHELF -->
+          <section id="pageLive" class="page">
+            <div class="live-grid">
+              <!-- Focus Timer Live Activity (3A Left-Right 2-Column Layout) -->
+              <div class="timer-box">
+                <div class="timer-col-left">
+                  <button id="btnTimerModeToggle" type="button" class="mini-label timer-mode-btn" title="点击切换：番茄专注 / 正计时秒表">番茄专注 ⇄</button>
+                  <div id="timerDisplay" class="timer-display" title="点击可自定义专注分钟数">25:00</div>
+                </div>
+                <div class="timer-col-right">
+                  <div class="timer-presets">
+                    <button class="preset-chip" data-min="5">5m</button>
+                    <button class="preset-chip" data-min="15">15m</button>
+                    <button class="preset-chip active" data-min="25">25m</button>
+                    <button class="preset-chip" data-min="45">45m</button>
+                  </div>
+                  <div class="timer-btns">
+                    <button id="whiteNoiseBtn" class="noise-pill-btn" title="点击切换白噪音（静音 / 雨声 / 微风 / 炉火）">🔇 静音</button>
+                    <button id="timerToggleBtn" class="timer-btn-start">开始</button>
+                    <button id="timerResetBtn" class="timer-btn-reset" title="重置">↺</button>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Quick Drop Shelf / Auto Clipboard History -->
+              <div class="shelf-box">
+                <div class="shelf-header">
+                  <div class="mini-tabs">
+                    <button id="tabShelfFiles" class="mini-tab active">中转文件</button>
+                    <button id="tabShelfClips" class="mini-tab">剪贴板(<span id="clipCountVal">0</span>)</button>
+                    <button id="tabShelfSnippets" class="mini-tab">常用</button>
+                  </div>
+                  <div class="shelf-header-btns">
+                    <button id="btnBatchRenameShelf" class="shelf-action-btn" title="一键给中转站文件加日期和序号规范重命名">✏️ 命名</button>
+                    <button id="clearClipHistoryBtn" class="shelf-action-btn hidden" title="清空普通剪贴板历史（保留星标置顶）并清除系统剪贴板">清空</button>
+                    <button id="btnAddSnippet" class="shelf-action-btn hidden" title="添加常用速填模板">+ 模板</button>
+                    <button id="openShelfDirQuickBtn" class="shelf-action-btn" title="打开中转站保存目录">📁 目录</button>
+                  </div>
+                </div>
+                <div id="shelfList" class="shelf-list">
+                  <div class="shelf-empty">将文件拖到灵动岛上即可快速转存暂存</div>
+                </div>
+                <div id="clipHistoryList" class="shelf-list hidden">
+                  <div class="shelf-empty">复制文本后将自动记录在此，单击快速回填</div>
+                </div>
+                <div id="snippetList" class="shelf-list hidden">
+                  <div class="shelf-empty">点击右上角「+ 模板」添加常用税号、地址或话术</div>
+                </div>
+              </div>
+            </div>
+          </section>
+
+          <!-- PAGE 3: WIDGET HUB (Launcher / Quick Notes / Off-Work & Countdowns) -->
+          <section id="pageLauncher" class="page">
+            <div class="launcher-head">
+              <div class="mini-tabs">
+                <button id="tabHubApps" class="mini-tab active">启动坞</button>
+                <button id="tabHubNotes" class="mini-tab">极速便签</button>
+                <button id="tabHubCountdowns" class="mini-tab">倒数日</button>
+              </div>
+              <button id="toggleAddAppBtn" class="shelf-action-btn">+ 添加</button>
+              <button id="addNoteBtn" class="shelf-action-btn hidden">+ 新便签</button>
+              <div id="cdHeaderBtns" class="shelf-header-btns hidden">
+                <button id="toggleAutoHolidaysBtn" class="shelf-action-btn holiday-toggle-pill" title="自动加载往后重要节日开关"><span class="holiday-dot"></span><span>节日: 开</span></button>
+                <button id="toggleAddCdBtn" class="shelf-action-btn">+ 倒数日</button>
+              </div>
+            </div>
+
+            <!-- Hub Tab 1: Quick Launcher Dock -->
+            <div id="hubPanelApps" class="hub-panel">
+              <form id="addLauncherForm" class="add-launcher-form hidden">
+                <div class="form-row-2 launcher-row-3">
+                  <input id="inputAppName" type="text" class="dark-input" placeholder="名称（如：微信、晨会）" maxlength="14" required />
+                  <input id="inputAppIcon" type="text" class="dark-input" placeholder="图标(选填)" maxlength="4" />
+                  <input id="inputAppSchedule" type="text" class="dark-input launcher-sched-input" placeholder="定时(选填)" maxlength="5" readonly title="点击选择每天自动打开的时间" />
+                </div>
+                <div class="launcher-target-row">
+                  <input id="inputAppTarget" type="text" class="dark-input" placeholder="输入 https:// 网址，或右侧选程序/文件夹" required />
+                  <button id="pickAppFileBtn" type="button" class="chip-subtle-btn" title="选择本地程序">程序</button>
+                  <button id="pickAppFolderBtn" type="button" class="chip-subtle-btn" title="选择文件夹">目录</button>
+                  <button type="submit" class="btn-save-task">保存</button>
+                </div>
+              </form>
+              <div id="launcherGrid" class="launcher-grid"></div>
+            </div>
+
+            <!-- Hub Tab 2: Quick Scratchpad Notes -->
+            <div id="hubPanelNotes" class="hub-panel hidden">
+              <div class="notes-bar">
+                <div id="notesTabsList" class="notes-tabs-list"></div>
+                <div class="notes-bar-actions">
+                  <button id="lockNoteBtn" class="chip-subtle-btn" title="给当前便签设 4 位 PIN 码加密上锁">🔒</button>
+                  <button id="pinNoteBtn" class="chip-subtle-btn" title="置顶当前便签">置顶</button>
+                  <button id="copyNoteBtn" class="chip-subtle-btn">复制</button>
+                  <button id="delNoteBtn" class="chip-subtle-btn danger-txt">删除</button>
+                </div>
+              </div>
+              <textarea id="noteTextarea" class="note-textarea" placeholder="随手记下灵感、会议要点、算式(如 3580*0.85=)，输入即自动保存..."></textarea>
+              <div id="noteLockOverlay" class="note-lock-overlay hidden">
+                <span class="note-lock-title">🔒 该便签已加密上锁</span>
+                <div class="note-lock-row">
+                  <input id="noteUnlockPinInp" type="password" inputmode="numeric" maxlength="4" class="dark-input note-pin-input" placeholder="输入4位密码" />
+                  <button id="btnUnlockNote" type="button" class="btn-save-task v3-save-btn">解锁</button>
+                </div>
+              </div>
+              <div class="note-footer-bar">
+                <span id="noteWordCount" class="note-word-count">0 字 · 1 行</span>
+                <button id="noteMathResult" type="button" class="note-math-pill hidden" title="点击复制计算结果"></button>
+              </div>
+            </div>
+
+            <!-- Hub Tab 3: Off-Work Countdown & Important Days (Symmetrical 2-Column Split) -->
+            <div id="hubPanelCountdowns" class="hub-panel hidden">
+              <form id="addCountdownForm" class="add-cd-form hidden">
+                <input id="inputCdTitle" type="text" class="dark-input" placeholder="事件名（如：发薪日）" maxlength="16" required />
+                <button id="btnCdDateTrigger" type="button" class="dark-input date-trigger-btn" title="点击选择日期">
+                  <span id="cdDateText">选择日期</span>
+                  <span class="date-trigger-icon">📅</span>
+                </button>
+                <button id="btnCdCycle" type="button" class="chip-subtle-btn cd-cycle-btn" data-cycle="none" title="点击切换循环周期：单次 / 每月 / 每年">单次</button>
+                <button type="submit" class="btn-save-task">添加</button>
+              </form>
+
+              <div class="countdown-bento-grid">
+                <div id="offWorkCard" class="offwork-card">
+                  <div class="offwork-top-row">
+                    <span class="mini-label">距离下班</span>
+                    <button id="btnOffWorkCloseApps" type="button" class="offwork-close-pill" title="左键：一键关闭办公软件收工；右键：自定义收工清单">🚪 收工</button>
+                  </div>
+                  <div id="offWorkCountdownText" class="offwork-timer">00:00:00</div>
+                  <div class="offwork-bottom-row">
+                    <button id="btnOffWorkTime" type="button" class="offwork-time-pill" title="点击选择下班时间">
+                      <span class="date-trigger-icon">🕒</span>
+                      <span id="offWorkTimeText">18:00</span>
+                    </button>
+                  </div>
+                  <div class="offwork-progress-wrap">
+                    <div class="offwork-progress-track">
+                      <div id="offWorkProgressBar" class="offwork-progress-fill" style="width: 65%"></div>
+                    </div>
+                  </div>
+                </div>
+
+                <div class="countdowns-card">
+                  <div id="countdownsList" class="countdowns-list"></div>
+                </div>
+              </div>
+            </div>
+          </section>
+
+          <!-- PAGE 4 (5th Page): LIVE MARKETS BENTO (5B — Gold / Funds / Stocks) -->
+          <section id="pageMarket" class="page">
+            <div class="market-head">
+              <div class="mini-tabs">
+                <button id="tabMktAll" class="mini-tab active" data-mkt="all">总览</button>
+                <button id="tabMktGold" class="mini-tab" data-mkt="gold">黄金</button>
+                <button id="tabMktFund" class="mini-tab" data-mkt="fund">基金</button>
+                <button id="tabMktStock" class="mini-tab" data-mkt="stock">股票</button>
+              </div>
+              <div class="shelf-header-btns">
+                <button id="btnMarketPrivacy" type="button" class="shelf-action-btn mkt-eye-btn" title="防窥模式：隐藏持仓盈亏金额">👁</button>
+                <button id="btnMarketAddToggle" type="button" class="shelf-action-btn">+ 添加</button>
+              </div>
+            </div>
+
+            <form id="marketAddForm" class="market-add-form market-add-drawer hidden">
+              <div class="mkt-drawer-top">
+                <div class="seg-control seg-mini">
+                  <button type="button" class="seg-btn active" data-addtype="fund">基金</button>
+                  <button type="button" class="seg-btn" data-addtype="stock">股票</button>
+                  <button type="button" class="seg-btn" data-addtype="alert">到价预警</button>
+                </div>
+                <button id="btnCloseMarketAdd" type="button" class="chip-subtle-btn">收起</button>
+              </div>
+              <div class="mkt-add-inputs-row">
+                <input id="inputMarketCode" type="text" class="dark-input" placeholder="6位基金代码，如 161725" maxlength="16" />
+                <input id="inputMarketExtra" type="number" step="any" class="dark-input" placeholder="持仓元(选填)" />
+                <button type="submit" class="btn-save-task">保存</button>
+              </div>
+              <div class="mkt-preset-section">
+                <div class="mkt-preset-head">
+                  <span class="mini-label">热门快捷添加</span>
+                  <button id="btnCustomizeMktPresets" type="button" class="mkt-preset-edit-btn" title="自定义快捷预设选项">⚙ 自定义</button>
+                </div>
+                <div id="mktPresetRow" class="mkt-preset-chips"></div>
+              </div>
+            </form>
+
+            <div class="market-bento-grid">
+              <div class="market-summary-card">
+                <div class="market-sum-top">
+                  <div style="display:flex;align-items:center;gap:6px;">
+                    <span id="marketSummaryLabel" class="mini-label">今日预估盈亏</span>
+                    <span id="marketStatusBadge" class="market-status-badge">休市</span>
+                  </div>
+                  <button id="btnMarketRefresh" type="button" class="mkt-refresh-btn" title="立即刷新行情">↻</button>
+                </div>
+                <div id="marketTotalPnl" class="market-pnl-val up">+¥0.0</div>
+                <div id="marketGoldPill" class="market-gold-pill">沪金 --</div>
+                <svg id="marketSparkSvg" class="market-sparkline" viewBox="0 0 140 28" preserveAspectRatio="none">
+                  <defs>
+                    <linearGradient id="mktGradUp" x1="0" y1="0" x2="0" y2="1">
+                      <stop offset="0%" stop-color="#f87171" stop-opacity="0.35"/>
+                      <stop offset="100%" stop-color="#f87171" stop-opacity="0"/>
+                    </linearGradient>
+                    <linearGradient id="mktGradDown" x1="0" y1="0" x2="0" y2="1">
+                      <stop offset="0%" stop-color="#34d399" stop-opacity="0.35"/>
+                      <stop offset="100%" stop-color="#34d399" stop-opacity="0"/>
+                    </linearGradient>
+                  </defs>
+                  <line id="marketSparkRef" x1="0" y1="14" x2="140" y2="14" stroke="rgba(148,163,184,0.35)" stroke-width="0.9" stroke-dasharray="3 2.5" />
+                  <path id="marketSparkArea" d="M0 24 Q 45 22, 85 15 T 140 6 L 140 28 L 0 28 Z" fill="url(#mktGradUp)" />
+                  <path id="marketSparkLine" d="M0 24 Q 45 22, 85 15 T 140 6" fill="none" stroke="#f87171" stroke-width="1.8" stroke-linecap="round" />
+                </svg>
+              </div>
+
+              <div class="market-list-card">
+                <div id="marketWatchList" class="market-watch-list"></div>
+              </div>
+            </div>
+          </section>
+
+          <!-- PAGE 5 (6th Page): MINIMALIST 4x2 QUICK TOOLBOX (6B) -->
+          <section id="pageToolbox" class="page">
+            <div class="toolbox-head">
+              <span class="mini-label toolbox-title">快捷工具箱</span>
+              <div class="shelf-header-btns">
+                <button id="btnToolAwake" type="button" class="shelf-action-btn tool-toggle-pill" title="左键：开关防息屏；右键：定时自动关闭(1h/2h)">☕ 防息屏</button>
+                <button id="btnToolHideDesktop" type="button" class="shelf-action-btn tool-toggle-pill" title="一键隐藏/恢复桌面图标">🧼 隐桌面</button>
+              </div>
+            </div>
+
+            <div id="toolboxGrid" class="toolbox-grid grid-6x3">
+              <button type="button" class="tool-tile" data-tool="pin-window" title="置顶/取消置顶刚使用的窗口">
+                <span class="tool-ico">📌</span>
+                <span class="tool-lbl">窗口置顶</span>
+              </button>
+              <button type="button" class="tool-tile" data-tool="snap-left" title="前一个窗口左半屏">
+                <span class="tool-ico">◧</span>
+                <span class="tool-lbl">左半屏</span>
+              </button>
+              <button type="button" class="tool-tile" data-tool="snap-right" title="前一个窗口右半屏">
+                <span class="tool-ico">◨</span>
+                <span class="tool-lbl">右半屏</span>
+              </button>
+              <button type="button" class="tool-tile" data-tool="snap-center" title="前一个窗口 72% 居中">
+                <span class="tool-ico">▣</span>
+                <span class="tool-lbl">居中分屏</span>
+              </button>
+              <button type="button" class="tool-tile" data-tool="win-layout" title="保存当前多窗口位置，乱了一键归位">
+                <span class="tool-ico">📐</span>
+                <span class="tool-lbl">布局归位</span>
+              </button>
+              <button type="button" class="tool-tile" data-tool="file-search" title="秒搜桌面、下载、文档与中转站文件">
+                <span class="tool-ico">🔍</span>
+                <span class="tool-lbl">文件快搜</span>
+              </button>
+
+              <button type="button" class="tool-tile" data-tool="gen-password" title="生成16位强密码并自动复制">
+                <span class="tool-ico">🔑</span>
+                <span class="tool-lbl">强密码</span>
+              </button>
+              <button type="button" class="tool-tile" data-tool="net-reset" title="清理 VPN 残留系统代理、刷新 DNS 缓存、一键恢复浏览器联网">
+                <span class="tool-ico">🌐</span>
+                <span class="tool-lbl">网络重置</span>
+              </button>
+              <button type="button" class="tool-tile" data-tool="teleprompter" title="顶部摄像头下方极简提词条">
+                <span class="tool-ico">🎬</span>
+                <span class="tool-lbl">隐形提词</span>
+              </button>
+              <button type="button" class="tool-tile" data-tool="sleep-timer" title="定时休眠倒计时">
+                <span class="tool-ico">🌙</span>
+                <span class="tool-lbl">定时休眠</span>
+              </button>
+              <button type="button" class="tool-tile" data-tool="briefing" title="语音播报今日天气与待办（跟随中文播报音色）">
+                <span class="tool-ico">🗣️</span>
+                <span class="tool-lbl">早安播报</span>
+              </button>
+              <button type="button" class="tool-tile" data-tool="power-plan" title="一键切换 Windows 节能 / 平衡 / 高性能模式">
+                <span class="tool-ico">⚡</span>
+                <span class="tool-lbl">电源模式</span>
+              </button>
+
+              <button type="button" class="tool-tile" data-tool="eye20" title="20-20-20 护眼远眺 20 秒倒计时">
+                <span class="tool-ico">👀</span>
+                <span class="tool-lbl">远眺20秒</span>
+              </button>
+              <button type="button" class="tool-tile" data-tool="summary" title="查看今日在线时长与完成项小结">
+                <span class="tool-ico">🏆</span>
+                <span class="tool-lbl">今日小结</span>
+              </button>
+              <button type="button" class="tool-tile" data-tool="sound" title="打开系统音频输出切换">
+                <span class="tool-ico">🔊</span>
+                <span class="tool-lbl">切音频源</span>
+              </button>
+              <button type="button" class="tool-tile" data-tool="mute-ent" title="接电话一键静音浏览器与音乐（不影响微信/通话）">
+                <span class="tool-ico">🔇</span>
+                <span class="tool-lbl">静音娱乐</span>
+              </button>
+              <button type="button" class="tool-tile" data-tool="pc-specs" title="查看本机处理器、内存、RTX显卡实时温度与硬件配置">
+                <span class="tool-ico">💻</span>
+                <span class="tool-lbl">电脑性能</span>
+              </button>
+              <button type="button" class="tool-tile" data-tool="lock" title="离开工位一键锁屏">
+                <span class="tool-ico">🔒</span>
+                <span class="tool-lbl">一键锁屏</span>
+              </button>
+            </div>
+
+            <!-- In-page interactive sub-drawer for tools that need controls -->
+            <div id="toolSubDrawer" class="tool-sub-drawer hidden">
+              <div class="tool-drawer-head">
+                <button id="btnCloseToolDrawer" type="button" class="back-btn">‹ 返回</button>
+                <span id="toolDrawerTitle" class="tool-drawer-title">工具</span>
+              </div>
+              <div id="toolDrawerBody" class="tool-drawer-body"></div>
+            </div>
+          </section>
+
+          <!-- PAGE 6 (7th Page): STUDY KNOWLEDGE & AI — PLAN C HERO FLASHCARD -->
+          <section id="pageStudy" class="page">
+            <div class="study-head">
+              <div class="mini-tabs">
+                <button id="tabStudyWords" type="button" class="mini-tab active">单词</button>
+                <button id="tabStudyInsights" type="button" class="mini-tab">词语</button>
+                <button id="tabStudyVideos" type="button" class="mini-tab">视频</button>
+              </div>
+              <div class="shelf-header-btns">
+                <button id="btnStudyTagFilter" type="button" class="shelf-action-btn" title="按标签分类筛选">
+                  <svg class="btn-svg-ico" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><path d="M2.2 2.2h4.7l6.7 6.7a1.1 1.1 0 0 1 0 1.6l-3.1 3.1a1.1 1.1 0 0 1-1.6 0L2.2 6.9V2.2Z"/><circle cx="5.2" cy="5.2" r="0.9" fill="currentColor" stroke="none"/></svg>
+                  <span id="studyTagFilterText">标签</span>
+                </button>
+                <button id="btnStudyAllList" type="button" class="shelf-action-btn" title="查看全部列表、搜索与筛选">
+                  <svg class="btn-svg-ico" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><line x1="2.5" y1="4" x2="13.5" y2="4"/><line x1="2.5" y1="8" x2="13.5" y2="8"/><line x1="2.5" y1="12" x2="13.5" y2="12"/></svg>
+                  <span>全部</span>
+                </button>
+              </div>
+            </div>
+
+            <div id="studyHeroCard" class="study-hero-card">
+              <div id="studyTextHero" class="study-text-hero">
+                <div class="study-hero-top">
+                  <div id="studyHeroTitle" class="study-hero-title">暂无单词记录</div>
+                  <div class="study-hero-right">
+                    <button id="btnStudySpeak" type="button" class="study-speak-btn" title="Edge-TTS 朗读发音">🔊</button>
+                    <span id="studyHeroCounter" class="study-hero-counter">1 / 1</span>
+                  </div>
+                </div>
+                <div id="studyHeroBody" class="study-hero-body">正在加载个人平台知识库...</div>
+                <div id="studyHeroFooter" class="study-hero-footer"></div>
+              </div>
+
+              <div id="studyVideoHero" class="study-video-hero hidden">
+                <button id="btnStudyVideoPlay" type="button" class="study-vid-thumb-btn" title="点击弹出独立播放窗口">
+                  <img id="studyVidThumbImg" class="study-vid-thumb-img" alt="" />
+                  <span class="study-vid-play-badge">▶</span>
+                  <span class="study-vid-prog-bar"><i id="studyVidProgFill"></i></span>
+                </button>
+                <div class="study-vid-meta">
+                  <div class="study-vid-head">
+                    <span id="studyVidTitle" class="study-vid-title">暂无视频</span>
+                    <span id="studyVidCounter" class="study-hero-counter">0 / 0</span>
+                  </div>
+                  <div id="studyVidSummary" class="study-vid-summary">点击下方「导入本地视频」添加学习视频</div>
+                  <div id="studyVidTags" class="study-hero-footer is-tags"></div>
+                </div>
+              </div>
+            </div>
+
+            <div class="study-bottom-row">
+              <input id="inputStudyQuick" type="text" class="dark-input study-quick-input" placeholder="输入中/英文回车翻译入库..." />
+              <button id="btnStudyImportVideo" type="button" class="btn-save-task study-import-vid-btn hidden">
+                <svg class="btn-svg-ico" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M8 2.5v7.5"/><path d="M5 7l3 3 3-3"/><path d="M2.5 11.5v1.3a1 1 0 0 0 1 1h9a1 1 0 0 0 1-1v-1.3"/></svg>
+                <span>导入本地视频</span>
+              </button>
+              <div class="study-nav-btns">
+                <button id="btnStudyRandom" type="button" class="circle-nav-btn" title="随机切换一条">
+                  <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M2 4.5h2.4c1.2 0 2 .6 2.7 1.8l1.8 3.4c.7 1.2 1.5 1.8 2.7 1.8H14"/><path d="M11.8 9.5 14 11.5l-2.2 2"/><path d="M2 11.5h2.4c.8 0 1.4-.3 2-1"/><path d="M9.6 5.5c.6-.7 1.2-1 2-1H14"/><path d="M11.8 2.5 14 4.5l-2.2 2"/></svg>
+                </button>
+                <button id="btnStudyPrev" type="button" class="circle-nav-btn" title="上一条">
+                  <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M9.8 3.6 5.4 8l4.4 4.4"/></svg>
+                </button>
+                <button id="btnStudyNext" type="button" class="circle-nav-btn" title="下一条">
+                  <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M6.2 3.6 10.6 8l-4.4 4.4"/></svg>
+                </button>
+              </div>
+            </div>
+
+            <!-- In-page Study Sub-Drawer (Full List / AI Service / Edge-TTS / Sync) -->
+            <div id="studySubDrawer" class="tool-sub-drawer hidden">
+              <div class="tool-drawer-head">
+                <button id="btnCloseStudyDrawer" type="button" class="back-btn">‹ 返回</button>
+                <span id="studyDrawerTitle" class="tool-drawer-title">知识库</span>
+              </div>
+              <div id="studyDrawerBody" class="tool-drawer-body"></div>
+            </div>
+          </section>
+
+        </div>
+        <!-- Floating image hover preview for Drop Shelf -->
+        <div id="shelfImgPreview" class="shelf-img-preview hidden">
+          <img id="shelfImgPreviewEl" alt="" />
+        </div>
+
+        <!-- Reusable V3 In-Card Modal (System Inspector / Time Machine / Close Apps / Templates) -->
+        <div id="v3Modal" class="date-modal hidden">
+          <div class="date-modal-card v3-modal-card">
+            <div class="date-modal-head v3-modal-head">
+              <span id="v3ModalTitle" class="month-label">详情</span>
+              <button id="btnCloseV3Modal" type="button" class="chip-subtle-btn">关闭</button>
+            </div>
+            <div id="v3ModalBody" class="v3-modal-body"></div>
+          </div>
+        </div>
+
+        <!-- ===== IN-CARD THEME-MATCHED CUSTOM DATE PICKER MODAL ===== -->
+        <div id="customDateModal" class="date-modal hidden">
+          <div class="date-modal-card">
+            <div class="date-modal-head">
+              <button id="dpPrevMonth" type="button" class="mini-nav-btn" title="上个月">‹</button>
+              <span id="dpMonthLabel" class="month-label">2026年12月</span>
+              <button id="dpNextMonth" type="button" class="mini-nav-btn" title="下个月">›</button>
+            </div>
+            <div class="month-wk-head">
+              <span>一</span><span>二</span><span>三</span><span>四</span><span>五</span><span>六</span><span>日</span>
+            </div>
+            <div id="dpDaysGrid" class="dp-days-grid"></div>
+            <div class="date-modal-foot">
+              <button id="dpTodayBtn" type="button" class="chip-subtle-btn">今天</button>
+              <button id="dpCloseBtn" type="button" class="chip-subtle-btn">取消</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- ===== IN-CARD THEME-MATCHED CUSTOM TIME PICKER MODAL ===== -->
+        <div id="customTimeModal" class="date-modal hidden">
+          <div class="date-modal-card time-modal-card">
+            <div class="date-modal-head">
+              <span id="tpModalTitle" class="month-label">选择时间</span>
+              <span id="tpPreviewVal" class="tp-preview-val">18:00</span>
+            </div>
+            <div class="tp-columns">
+              <div class="tp-col-wrap">
+                <div class="tp-col-label">时</div>
+                <div id="tpHoursList" class="tp-scroll-col"></div>
+              </div>
+              <div class="tp-colon">:</div>
+              <div class="tp-col-wrap">
+                <div class="tp-col-label">分</div>
+                <div id="tpMinsList" class="tp-scroll-col"></div>
+              </div>
+            </div>
+            <div class="date-modal-foot">
+              <button id="tpClearBtn" type="button" class="chip-subtle-btn hidden">清除</button>
+              <div class="tp-foot-right">
+                <button id="tpCancelBtn" type="button" class="chip-subtle-btn">取消</button>
+                <button id="tpConfirmBtn" type="button" class="chip-primary-btn">确定</button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- ===== OVERLAY VIEW: FULL TASK LIST MANAGER ===== -->
+        <div id="taskListOverlay" class="sub-view hidden">
+          <div class="sub-header">
+            <button id="backFromTasksBtn" class="back-btn">‹ 返回</button>
+            <span class="sub-title">任务清单</span>
+            <div class="sub-header-actions">
+              <button id="openCheckinFromListBtn" class="chip-subtle-btn">📅 打卡</button>
+              <button id="toggleNewTaskFormBtn" class="chip-primary-btn">+ 新建</button>
+            </div>
+          </div>
+
+          <!-- Inline New / Edit Task Form -->
+          <form id="newTaskForm" class="new-task-form hidden" novalidate>
+            <div id="taskFormModeRow" class="task-form-mode-row">
+              <div class="seg-control seg-mini">
+                <button id="btnTaskModeSingle" type="button" class="seg-btn active">单条添加</button>
+                <button id="btnTaskModeBatch" type="button" class="seg-btn">批量添加</button>
+                <button id="btnTaskModeDoc" type="button" class="seg-btn">文档导入</button>
+              </div>
+              <span id="taskBatchHint" class="task-batch-hint hidden">每行 1 条，可用“/”写备注</span>
+              <button id="btnDownloadDocTemplate" type="button" class="chip-subtle-btn hidden" title="下载带标准表头的 CSV 表格模板" style="height:24px;padding:0 9px;font-size:10.5px;">↓ 模板</button>
+            </div>
+            <div id="taskDocImportPanel" class="task-doc-import-panel hidden">
+              <div class="doc-import-top">
+                <button id="btnPickTaskDoc" type="button" class="chip-subtle-btn">📄 选择表格 / 文档</button>
+                <span id="docImportFileName" class="doc-import-fname">支持 .xlsx / .csv / .txt / .md</span>
+                <button id="btnAiClassifyDoc" type="button" class="chip-subtle-btn" disabled title="使用 AI 自动整理标题、归类并提取备注">✨ AI 分类</button>
+              </div>
+              <div class="doc-filter-bar">
+                <input id="inputDocFilterTag" type="text" class="dark-input doc-filter-inp" placeholder="筛选标记/关键词..." />
+                <input id="inputDocBatchNote" type="text" class="dark-input doc-filter-inp" placeholder="批量备注（选填）" maxlength="30" />
+                <button id="btnDocBatchRemind" type="button" class="dark-input date-trigger-btn doc-remind-btn" title="为本次导入的任务统一设定提醒时间">
+                  <span id="docBatchRemindText">⏰ 提醒</span>
+                </button>
+              </div>
+              <div id="docDetectedTagsRow" class="doc-tags-row hidden"></div>
+              <div id="docImportPreviewList" class="doc-preview-list">
+                <div class="doc-empty-hint">选择或直接拖拽表格 / 文档到此处，按标记筛选并批量导入</div>
+              </div>
+              <div class="doc-import-foot">
+                <span id="docImportSummary" class="v3-row-sub">已选 0 条</span>
+                <div class="doc-foot-actions">
+                  <button id="btnDocToggleAll" type="button" class="doc-select-all-btn" disabled title="全选 / 取消全选当前筛选条目">
+                    <span class="doc-check-box" aria-hidden="true"></span>
+                    <span>全选</span>
+                  </button>
+                  <button id="btnDocClear" type="button" class="chip-subtle-btn doc-clear-btn" disabled title="清空当前已导入的文档预览">清空</button>
+                  <button id="btnConfirmDocImport" type="button" class="btn-save-task" disabled style="height:26px;padding:0 12px;font-size:11px;">确认导入</button>
+                </div>
+              </div>
+            </div>
+            <input id="inputTaskTitle" type="text" class="dark-input" placeholder="输入任务标题，例如：每日工作" maxlength="60" />
+            <textarea id="inputBatchTasks" class="dark-textarea hidden" rows="4" placeholder="每行一条任务，可直接粘贴清单，例如：&#10;任务 A / 18:00 前提交&#10;任务 B&#10;任务 C"></textarea>
+            <div class="form-row-2">
+              <div id="taskCategoryDropdown" class="custom-select">
+                <input id="inputTaskCategory" type="hidden" value="工作" />
+                <button id="taskCategoryTrigger" type="button" class="custom-select-trigger" aria-haspopup="listbox" aria-expanded="false">
+                  <span class="cs-trigger-left">
+                    <span id="taskCategoryDot" class="cs-dot cat-work"></span>
+                    <span id="taskCategoryLabel">工作</span>
+                  </span>
+                  <svg class="cs-arrow" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M4.5 6.2 8 9.7l3.5-3.5" />
+                  </svg>
+                </button>
+                <div id="taskCategoryMenu" class="custom-select-menu hidden" role="listbox">
+                  <button type="button" class="cs-option active" data-value="工作" data-dot="cat-work" role="option">
+                    <span class="cs-opt-head">
+                      <span class="cs-dot cat-work"></span>
+                      <span class="cs-opt-name">工作</span>
+                      <span class="cs-check">✓</span>
+                    </span>
+                    <span class="cs-opt-sub">办公 · 项目进度</span>
+                  </button>
+                  <button type="button" class="cs-option" data-value="个人" data-dot="cat-personal" role="option">
+                    <span class="cs-opt-head">
+                      <span class="cs-dot cat-personal"></span>
+                      <span class="cs-opt-name">个人</span>
+                      <span class="cs-check">✓</span>
+                    </span>
+                    <span class="cs-opt-sub">日常 · 生活事务</span>
+                  </button>
+                  <button type="button" class="cs-option" data-value="紧急" data-dot="cat-urgent" role="option">
+                    <span class="cs-opt-head">
+                      <span class="cs-dot cat-urgent"></span>
+                      <span class="cs-opt-name">紧急</span>
+                      <span class="cs-check">✓</span>
+                    </span>
+                    <span class="cs-opt-sub">优先 · 限时处理</span>
+                  </button>
+                  <button type="button" class="cs-option" data-value="学习" data-dot="cat-study" role="option">
+                    <span class="cs-opt-head">
+                      <span class="cs-dot cat-study"></span>
+                      <span class="cs-opt-name">学习</span>
+                      <span class="cs-check">✓</span>
+                    </span>
+                    <span class="cs-opt-sub">成长 · 复盘计划</span>
+                  </button>
+                </div>
+              </div>
+              <div id="taskStatusDropdown" class="custom-select">
+                <input id="inputTaskStatus" type="hidden" value="待进行" />
+                <button id="taskStatusTrigger" type="button" class="custom-select-trigger" aria-haspopup="listbox" aria-expanded="false">
+                  <span class="cs-trigger-left">
+                    <span id="taskStatusDot" class="cs-dot st-pending"></span>
+                    <span id="taskStatusLabel">待进行</span>
+                  </span>
+                  <svg class="cs-arrow" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M4.5 6.2 8 9.7l3.5-3.5" />
+                  </svg>
+                </button>
+                <div id="taskStatusMenu" class="custom-select-menu menu-align-right hidden" role="listbox">
+                  <button type="button" class="cs-option active" data-value="待进行" data-dot="st-pending" role="option">
+                    <span class="cs-opt-head">
+                      <span class="cs-dot st-pending"></span>
+                      <span class="cs-opt-name">待进行</span>
+                      <span class="cs-check">✓</span>
+                    </span>
+                    <span class="cs-opt-sub">计划 · 等待开始</span>
+                  </button>
+                  <button type="button" class="cs-option" data-value="进行中" data-dot="st-doing" role="option">
+                    <span class="cs-opt-head">
+                      <span class="cs-dot st-doing"></span>
+                      <span class="cs-opt-name">进行中</span>
+                      <span class="cs-check">✓</span>
+                    </span>
+                    <span class="cs-opt-sub">推进 · 正在处理</span>
+                  </button>
+                  <button type="button" class="cs-option" data-value="已完成" data-dot="st-done" role="option">
+                    <span class="cs-opt-head">
+                      <span class="cs-dot st-done"></span>
+                      <span class="cs-opt-name">已完成</span>
+                      <span class="cs-check">✓</span>
+                    </span>
+                    <span class="cs-opt-sub">完成 · 已结项</span>
+                  </button>
+                  <button type="button" class="cs-option" data-value="未知" data-dot="st-unknown" role="option">
+                    <span class="cs-opt-head">
+                      <span class="cs-dot st-unknown"></span>
+                      <span class="cs-opt-name">未知</span>
+                      <span class="cs-check">✓</span>
+                    </span>
+                    <span class="cs-opt-sub">待定 · 暂未明确</span>
+                  </button>
+                </div>
+              </div>
+            </div>
+            <div class="form-row-2">
+              <input id="inputTaskNote" type="text" class="dark-input" placeholder="备注 / 对接人（选填）" maxlength="40" />
+              <button id="btnTaskRemind" type="button" class="dark-input date-trigger-btn" title="设定定时提醒（选填，临近5分钟自动弹窗）">
+                <span id="taskRemindText">⏰ 提醒时间（选填）</span>
+              </button>
+            </div>
+            <div class="form-bottom-row">
+              <input id="inputTaskRepeat" type="checkbox" class="hidden" />
+              <div id="taskRepeatCycleSeg" class="seg-control seg-mini" title="选择待办自动循环周期">
+                <button type="button" class="seg-btn active" data-rep="none">单次</button>
+                <button type="button" class="seg-btn" data-rep="daily">每天</button>
+                <button type="button" class="seg-btn" data-rep="weekly">每周</button>
+                <button type="button" class="seg-btn" data-rep="monthly">每月</button>
+              </div>
+              <div class="form-btn-group">
+                <button id="cancelTaskEditBtn" type="button" class="btn-cancel-task hidden">取消</button>
+                <button id="submitTaskBtn" type="submit" class="btn-save-task">添加任务</button>
+              </div>
+            </div>
+          </form>
+
+          <div id="taskFilterBar" class="task-filter-bar">
+            <div class="seg-control seg-mini">
+              <button type="button" class="seg-btn active" data-tfilter="all">全部</button>
+              <button type="button" class="seg-btn" data-tfilter="pending">未完成</button>
+              <button type="button" class="seg-btn" data-tfilter="done">已完成</button>
+            </div>
+            <button id="btnClearDoneTasks" type="button" class="chip-subtle-btn" title="仅清理已完成任务，保留打卡记录">🧹 清理已完成</button>
+          </div>
+          <div id="taskListItems" class="task-list-scroll"></div>
+        </div>
+
+        <!-- ===== OVERLAY VIEW: DAILY WORK CHECK-IN LOG ===== -->
+        <div id="checkinOverlay" class="sub-view hidden">
+          <div class="sub-header">
+            <button id="backFromCheckinBtn" class="back-btn">‹ 返回</button>
+            <span class="sub-title">工作打卡记录</span>
+            <div class="seg-control seg-mini">
+              <button id="btnViewWeek" class="seg-btn active">7天</button>
+              <button id="btnViewMonth" class="seg-btn">月热力</button>
+            </div>
+          </div>
+
+          <!-- Summary Stats -->
+          <div class="checkin-stats-row">
+            <div class="checkin-stat-card">
+              <div id="checkinStreakVal" class="checkin-stat-num">0 天</div>
+              <div class="checkin-stat-lbl">连续打卡</div>
+            </div>
+            <div class="checkin-stat-card">
+              <div id="checkinTodayVal" class="checkin-stat-num">0 项</div>
+              <div class="checkin-stat-lbl">今日完成</div>
+            </div>
+            <div class="checkin-stat-card">
+              <div id="checkinTotalVal" class="checkin-stat-num">0 项</div>
+              <div class="checkin-stat-lbl">累计记录</div>
+            </div>
+          </div>
+
+          <!-- 7-Day Interactive Calendar Strip -->
+          <div id="checkinWeekStrip" class="checkin-week-strip"></div>
+          <div id="habitRingsRow" class="habit-rings-row">
+            <button type="button" class="habit-ring-btn" data-habit="water" title="点击记录喝水 (+1)">
+              <span class="habit-ico">💧</span>
+              <span class="habit-name">喝水</span>
+              <span id="habitValWater" class="habit-val">0/8</span>
+            </button>
+            <button type="button" class="habit-ring-btn" data-habit="sport" title="点击记录运动">
+              <span class="habit-ico">🏃</span>
+              <span class="habit-name">运动</span>
+              <span id="habitValSport" class="habit-val">0/1</span>
+            </button>
+            <button type="button" class="habit-ring-btn" data-habit="read" title="点击记录阅读">
+              <span class="habit-ico">📖</span>
+              <span class="habit-name">阅读</span>
+              <span id="habitValRead" class="habit-val">0/1</span>
+            </button>
+          </div>
+
+          <!-- Monthly Heatmap Calendar (shown when 月热力 is active) -->
+          <div id="checkinMonthBox" class="month-heatmap-box hidden">
+            <div class="month-nav">
+              <button id="prevMonthBtn" class="mini-nav-btn" title="上个月">‹</button>
+              <span id="monthLabel" class="month-label">2026年12月</span>
+              <button id="nextMonthBtn" class="mini-nav-btn" title="下个月">›</button>
+            </div>
+            <div class="month-wk-head">
+              <span>一</span><span>二</span><span>三</span><span>四</span><span>五</span><span>六</span><span>日</span>
+            </div>
+            <div id="monthHeatmapGrid" class="month-heatmap-grid"></div>
+          </div>
+
+          <!-- Quick Export / Copy Report Bar -->
+          <div class="report-toolbar">
+            <span id="selectedDateLabel" class="mini-label">2026-12-15</span>
+            <div class="report-btns">
+              <button id="copyReportBtn" class="chip-subtle-btn">复制日报</button>
+              <button id="exportMdBtn" class="chip-subtle-btn">导出 MD</button>
+              <button id="exportCsvBtn" class="chip-subtle-btn">导出 CSV</button>
+            </div>
+          </div>
+
+          <!-- Quick Manual Check-in Input -->
+          <form id="manualCheckinForm" class="manual-checkin-form">
+            <input id="inputCheckinNote" type="text" class="dark-input" placeholder="输入今日工作成果，或直接点打卡记录" maxlength="60" />
+            <button type="submit" class="btn-punch-in">今日打卡</button>
+          </form>
+
+          <!-- Selected Day Completed Records -->
+          <div id="checkinRecordsList" class="task-list-scroll"></div>
+        </div>
+
+        <!-- ===== OVERLAY VIEW: SETTINGS ===== -->
+        <div id="settingsOverlay" class="sub-view hidden">
+          <div class="sub-header">
+            <button id="backFromSettingsBtn" class="back-btn">‹ 返回</button>
+            <span class="sub-title">灵动岛设置</span>
+            <span class="version-tag">v2.0</span>
+          </div>
+
+          <div id="settingsTabBar" class="settings-tab-bar" role="tablist">
+            <button type="button" class="settings-tab-btn active" data-settab="0" role="tab">外观</button>
+            <button type="button" class="settings-tab-btn" data-settab="1" role="tab">胶囊</button>
+            <button type="button" class="settings-tab-btn" data-settab="2" role="tab">护眼</button>
+            <button type="button" class="settings-tab-btn" data-settab="3" role="tab">交互</button>
+            <button type="button" class="settings-tab-btn" data-settab="4" role="tab">提醒</button>
+            <button type="button" class="settings-tab-btn" data-settab="5" role="tab">AI</button>
+            <button type="button" class="settings-tab-btn" data-settab="6" role="tab">数据</button>
+            <button type="button" class="settings-tab-btn" data-settab="7" role="tab">通知</button>
+          </div>
+
+          <div class="settings-scroll">
+
+            <!-- ==================== 1. 外观与界面 ==================== -->
+            <div class="settings-group-title">外观与界面</div>
+
+            <div class="setting-row">
+              <div>
+                <div class="setting-name">外观颜色</div>
+                <div class="setting-desc">极黑、深夜蓝黑、亮白一键联动切换</div>
+              </div>
+              <div class="seg-control">
+                <button id="segThemeOled" class="seg-btn">极黑</button>
+                <button id="segThemeDark" class="seg-btn active">深夜</button>
+                <button id="segThemeLight" class="seg-btn">亮白</button>
+              </div>
+            </div>
+
+            <div class="setting-card-col">
+              <div class="setting-card-top">
+                <div>
+                  <div class="setting-name">定时自动切换主题</div>
+                  <div class="setting-desc">白天自动亮白，夜间自动切深色（支持自定义时段）</div>
+                </div>
+                <label class="switch">
+                  <input id="chkAutoTheme" type="checkbox" />
+                  <span class="slider"></span>
+                </label>
+              </div>
+              <div id="autoThemeConfigRow" class="auto-theme-row hidden">
+                <span class="mini-label">日</span>
+                <button id="btnAutoDayTime" type="button" class="dark-input date-trigger-btn mini-time-input">
+                  <span id="autoDayTimeText">08:00</span>
+                </button>
+                <span class="mini-label">夜</span>
+                <button id="btnAutoNightTime" type="button" class="dark-input date-trigger-btn mini-time-input">
+                  <span id="autoNightTimeText">19:00</span>
+                </button>
+                <div class="seg-control seg-mini">
+                  <button id="btnNightDark" type="button" class="seg-btn active">深夜</button>
+                  <button id="btnNightOled" type="button" class="seg-btn">极黑</button>
+                </div>
+              </div>
+            </div>
+
+            <!-- 5 Apple Accent Colors -->
+            <div class="setting-row">
+              <div>
+                <div class="setting-name">界面强调色</div>
+                <div class="setting-desc">切换进度条、选中态与微光按钮配色</div>
+              </div>
+              <div id="accentColorRow" class="accent-dots-row">
+                <button type="button" class="accent-dot active" data-accent="blue" style="background:#3b82f6" title="星光蓝"></button>
+                <button type="button" class="accent-dot" data-accent="green" style="background:#10b981" title="极光绿"></button>
+                <button type="button" class="accent-dot" data-accent="orange" style="background:#f97316" title="落日橙"></button>
+                <button type="button" class="accent-dot" data-accent="purple" style="background:#8b5cf6" title="丁香紫"></button>
+                <button type="button" class="accent-dot" data-accent="rose" style="background:#f43f5e" title="玫瑰粉"></button>
+              </div>
+            </div>
+
+            <!-- Global UI Scale -->
+            <div class="setting-row">
+              <div>
+                <div class="setting-name">全局界面缩放</div>
+                <div class="setting-desc">适配小屏笔记本或 2K/4K 高分大屏</div>
+              </div>
+              <div id="uiScaleSeg" class="seg-control seg-mini">
+                <button type="button" class="seg-btn" data-scale="0.9">90%</button>
+                <button type="button" class="seg-btn active" data-scale="1">100%</button>
+                <button type="button" class="seg-btn" data-scale="1.12">112%</button>
+                <button type="button" class="seg-btn" data-scale="1.3">130%</button>
+              </div>
+            </div>
+
+            <div class="setting-row">
+              <div>
+                <div class="setting-name">毛玻璃不透明度 (<span id="opacityVal">96</span>%)</div>
+                <div class="setting-desc">调节界面通透度，营造液态玻璃悬浮感</div>
+              </div>
+              <input id="opacitySlider" type="range" min="45" max="100" value="96" class="mini-range" />
+            </div>
+
+            <!-- Work / Leisure Preset Switch -->
+            <div class="setting-row">
+              <div>
+                <div class="setting-name">工作态 / 休闲态预设</div>
+                <div class="setting-desc">一键切换主题配色与胶囊优先展示模式</div>
+              </div>
+              <div class="setting-btn-row">
+                <button id="btnPresetWork" type="button" class="chip-subtle-btn">💼 工作态</button>
+                <button id="btnPresetLeisure" type="button" class="chip-subtle-btn">🎵 休闲态</button>
+              </div>
+            </div>
+
+            <div class="setting-card-col">
+              <div class="setting-card-top">
+                <div>
+                  <div class="setting-name">主页小奶牛 IP 形象</div>
+                  <div class="setting-desc">第一页右侧透明小奶牛，支持大小、位置与默认动作自定义</div>
+                </div>
+                <label class="switch">
+                  <input id="chkCowMascot" type="checkbox" checked />
+                  <span class="slider"></span>
+                </label>
+              </div>
+              <div class="glow-customize-row">
+                <span class="setting-desc">形象大小 (<span id="cowScaleVal">100</span>%)</span>
+                <input id="cowScaleSlider" type="range" min="60" max="150" value="100" class="mini-range" />
+              </div>
+              <div class="glow-customize-row">
+                <span class="setting-desc">位置微调 (<span id="cowOffsetVal">X:0 Y:0</span>)</span>
+                <div class="cow-pos-btns">
+                  <button id="btnCowLeft" type="button" class="page-mgr-move" title="向左移动">←</button>
+                  <button id="btnCowRight" type="button" class="page-mgr-move" title="向右移动">→</button>
+                  <button id="btnCowUp" type="button" class="page-mgr-move" title="向上移动">↑</button>
+                  <button id="btnCowDown" type="button" class="page-mgr-move" title="向下移动">↓</button>
+                  <button id="btnCowPosReset" type="button" class="chip-subtle-btn" style="height:24px;padding:0 8px;font-size:10.5px;">归位</button>
+                </div>
+              </div>
+              <div id="cowDefaultPoseRow" class="sound-preset-row">
+                <button type="button" class="sound-preset-pill active" data-cpose="cool">抱胸拽笑</button>
+                <button type="button" class="sound-preset-pill" data-cpose="yeah">比耶胜利</button>
+                <button type="button" class="sound-preset-pill" data-cpose="sing">拿麦唱歌</button>
+                <button type="button" class="sound-preset-pill" data-cpose="salute">认真敬礼</button>
+                <button type="button" class="sound-preset-pill" data-cpose="shock">捂嘴震惊</button>
+                <button type="button" class="sound-preset-pill" data-cpose="sit">坐地鼓嘴</button>
+                <button type="button" class="sound-preset-pill" data-cpose="heart">比心撒娇</button>
+                <button type="button" class="sound-preset-pill" data-cpose="laugh">捧腹大笑</button>
+                <button type="button" class="sound-preset-pill" data-cpose="strut">叉腰踢腿</button>
+                <button type="button" class="sound-preset-pill" data-cpose="work">努力敲字</button>
+                <button type="button" class="sound-preset-pill" data-cpose="coffee">喝杯咖啡</button>
+                <button type="button" class="sound-preset-pill" data-cpose="sleep">摸鱼打盹</button>
+              </div>
+            </div>
+
+            <div class="setting-row">
+              <div>
+                <div class="setting-name">恢复默认外观布局</div>
+                <div class="setting-desc">重置主题、强调色、缩放与流光设置（保留所有数据）</div>
+              </div>
+              <button id="btnResetAppearance" type="button" class="chip-subtle-btn">恢复默认</button>
+            </div>
+
+            <!-- ==================== 2. 胶囊形态与动效 ==================== -->
+            <div class="settings-group-title">胶囊形态与动效</div>
+
+            <div class="setting-row">
+              <div>
+                <div class="setting-name">胶囊高度形态</div>
+                <div class="setting-desc">选「紧凑」更贴合底部任务栏，不占垂直空间</div>
+              </div>
+              <div class="seg-control">
+                <button id="segPillNormal" class="seg-btn active">标准</button>
+                <button id="segPillCompact" class="seg-btn">紧凑</button>
+              </div>
+            </div>
+
+            <div class="setting-row">
+              <div>
+                <div class="setting-name">胶囊长度 (<span id="pillWidthVal">210</span>px)</div>
+                <div class="setting-desc">调节收起态宽度，超长文字自动左右循环</div>
+              </div>
+              <input id="pillWidthSlider" type="range" min="250" max="500" value="280" class="mini-range" />
+            </div>
+
+            <div class="setting-row">
+              <div>
+                <div class="setting-name">胶囊滚动速度</div>
+                <div class="setting-desc">自由切换超长文字与歌词滚动快慢</div>
+              </div>
+              <div class="seg-control">
+                <button id="segSpeedSlow" class="seg-btn">慢</button>
+                <button id="segSpeedNormal" class="seg-btn active">中</button>
+                <button id="segSpeedFast" class="seg-btn">快</button>
+              </div>
+            </div>
+
+            <div class="setting-row">
+              <div>
+                <div class="setting-name">胶囊展示模式</div>
+                <div class="setting-desc">支持固定显示待办/音乐，或「轮播」自动切换</div>
+              </div>
+              <div class="seg-control">
+                <button id="segPillTask" class="seg-btn active">待办</button>
+                <button id="segPillMedia" class="seg-btn">音乐</button>
+                <button id="segPillCycle" class="seg-btn">轮播</button>
+              </div>
+            </div>
+
+            <!-- Collapsed Pill Right-Side Idle Micro-Widget -->
+            <div class="setting-card-col">
+              <div class="setting-card-top">
+                <div>
+                  <div class="setting-name">胶囊右侧微组件</div>
+                  <div class="setting-desc">未播放音乐时平衡右侧留白，支持轮播或固定自选</div>
+                </div>
+                <div id="pillRightModeSeg" class="seg-control seg-mini">
+                  <button type="button" class="seg-btn active" data-rmode="cycle">轮播</button>
+                  <button type="button" class="seg-btn" data-rmode="fixed">固定</button>
+                  <button type="button" class="seg-btn" data-rmode="off">关闭</button>
+                </div>
+              </div>
+              <div id="pillRightFixedRow" class="pill-right-fixed-row hidden">
+                <button type="button" class="v3-tab-pill active" data-rfixed="time-weather">时间天气</button>
+                <button type="button" class="v3-tab-pill" data-rfixed="cpu-ram">CPU内存</button>
+                <button type="button" class="v3-tab-pill" data-rfixed="net-speed">实时网速</button>
+                <button type="button" class="v3-tab-pill" data-rfixed="clock-dial">小表盘</button>
+                <button type="button" class="v3-tab-pill" data-rfixed="offwork">下班倒数</button>
+                <button type="button" class="v3-tab-pill" data-rfixed="market-spark">行情折线</button>
+                <button type="button" class="v3-tab-pill" data-rfixed="task-ring">待办进度</button>
+              </div>
+            </div>
+
+            <!-- Idle Motto -->
+            <div class="setting-card-col">
+              <div class="setting-card-top">
+                <div class="setting-name">空闲座右铭 / 目标</div>
+                <button id="btnSaveMotto" type="button" class="chip-subtle-btn">保存</button>
+              </div>
+              <input id="inputIdleMotto" type="text" class="dark-input" placeholder="待办清空且无播放时在胶囊轮播（如：专注当下）" maxlength="32" />
+            </div>
+
+            <!-- Capsule Aurora Edge Glow -->
+            <div class="setting-card-col">
+              <div class="setting-card-top">
+                <div>
+                  <div class="setting-name">胶囊流光描边</div>
+                  <div class="setting-desc">平时流光描边，通知自动分色呼吸闪亮</div>
+                </div>
+                <div id="pillGlowSeg" class="seg-control seg-mini">
+                  <button type="button" class="seg-btn" data-glow="off">关闭</button>
+                  <button type="button" class="seg-btn" data-glow="custom">单色</button>
+                  <button type="button" class="seg-btn active" data-glow="aurora">极光</button>
+                </div>
+              </div>
+              <div class="glow-customize-row">
+                <div id="pillGlowColors" class="glow-color-dots" title="点击切换描边颜色">
+                  <button type="button" class="glow-dot" data-gcolor="#60a5fa" style="background:#60a5fa" title="星光蓝"></button>
+                  <button type="button" class="glow-dot" data-gcolor="#34d399" style="background:#34d399" title="翡翠绿"></button>
+                  <button type="button" class="glow-dot" data-gcolor="#fb923c" style="background:#fb923c" title="落日橙"></button>
+                  <button type="button" class="glow-dot" data-gcolor="#a78bfa" style="background:#a78bfa" title="丁香紫"></button>
+                  <button type="button" class="glow-dot" data-gcolor="#fb7185" style="background:#fb7185" title="玫瑰粉"></button>
+                  <button type="button" class="glow-dot" data-gcolor="#facc15" style="background:#facc15" title="鎏金黄"></button>
+                  <button type="button" class="glow-dot" data-gcolor="#e2e8f0" style="background:#e2e8f0" title="冰川白"></button>
+                  <button id="btnGlowCustomColor" type="button" class="glow-color-picker-wrap" title="自定义任意颜色">
+                    <span class="glow-picker-icon">🎨</span>
+                  </button>
+                </div>
+                <div id="pillGlowWidthSeg" class="seg-control seg-mini" title="调整描边粗细">
+                  <button type="button" class="seg-btn active" data-gwidth="1.5">1.5px</button>
+                  <button type="button" class="seg-btn" data-gwidth="2.0">2.0px</button>
+                  <button type="button" class="seg-btn" data-gwidth="2.5">2.5px</button>
+                </div>
+              </div>
+            </div>
+
+            <!-- ==================== 3. 屏幕显示与护眼 ==================== -->
+            <div class="settings-group-title">屏幕显示与护眼</div>
+
+            <div class="setting-row">
+              <div>
+                <div class="setting-name">屏幕亮度 (<span id="settingsBrightVal">--</span>%)</div>
+                <div class="setting-desc">直接调节显示器硬件亮度</div>
+              </div>
+              <input id="settingsBrightSlider" type="range" min="0" max="100" value="50" class="mini-range" />
+            </div>
+
+            <div class="setting-row">
+              <div>
+                <div class="setting-name">护眼暖色温 (<span id="settingsWarmthVal">0</span>%)</div>
+                <div class="setting-desc">夜间柔化屏幕蓝光（0% 为标准原色）</div>
+              </div>
+              <input id="settingsWarmthSlider" type="range" min="0" max="100" value="0" class="mini-range" />
+            </div>
+
+            <div class="setting-row">
+              <div>
+                <div class="setting-name">夜间自动护眼色温</div>
+                <div class="setting-desc">22:00 自动调暖色温护眼，次日 08:00 自动还原</div>
+              </div>
+              <label class="switch">
+                <input id="chkAutoWarmth" type="checkbox" />
+                <span class="slider"></span>
+              </label>
+            </div>
+
+            <div class="setting-row">
+              <div>
+                <div class="setting-name">久坐 / 喝水护眼提醒</div>
+                <div class="setting-desc">定时提醒喝水与远眺，点击可直接打卡喝水 +1</div>
+              </div>
+              <div class="seg-control seg-mini">
+                <button class="seg-btn health-btn active" data-min="0">关</button>
+                <button class="seg-btn health-btn" data-min="30">30m</button>
+                <button class="seg-btn health-btn" data-min="45">45m</button>
+                <button class="seg-btn health-btn" data-min="60">60m</button>
+              </div>
+            </div>
+
+            <!-- ==================== 4. 布局、交互与防打扰 ==================== -->
+            <div class="settings-group-title">布局、交互与防打扰</div>
+
+            <div class="setting-card-col">
+              <div class="setting-card-top">
+                <div>
+                  <div class="setting-name">主面板页面管理</div>
+                  <div class="setting-desc">自由调整各页先后顺序，或隐藏不常用的页面</div>
+                </div>
+                <button id="btnResetPages" type="button" class="chip-subtle-btn">恢复默认</button>
+              </div>
+              <div id="pageManagerList" class="page-mgr-list"></div>
+            </div>
+
+            <!-- Multi-Display Switcher -->
+            <div id="multiDisplayRow" class="setting-card-col hidden">
+              <div class="setting-card-top">
+                <div class="setting-name">多显示器停留屏幕</div>
+                <div id="displayBtnsWrap" class="setting-btn-row"></div>
+              </div>
+            </div>
+
+            <div class="setting-row">
+              <div>
+                <div class="setting-name">展开触发方式</div>
+                <div class="setting-desc">悬停自动弹出，或仅点击展开</div>
+              </div>
+              <div class="seg-control">
+                <button id="segHover" class="seg-btn active">悬停</button>
+                <button id="segClick" class="seg-btn">点击</button>
+              </div>
+            </div>
+
+            <div class="setting-row">
+              <div>
+                <div class="setting-name">右键胶囊快捷动作</div>
+                <div class="setting-desc">收起态右键胶囊快速隐身或防窥（老板键）</div>
+              </div>
+              <div id="pillRightClickSeg" class="seg-control seg-mini">
+                <button type="button" class="seg-btn active" data-rc="privacy">防窥</button>
+                <button type="button" class="seg-btn" data-rc="hide">隐藏</button>
+                <button type="button" class="seg-btn" data-rc="desktop">桌面</button>
+                <button type="button" class="seg-btn" data-rc="lock">锁定</button>
+              </div>
+            </div>
+
+            <div class="setting-row">
+              <div>
+                <div class="setting-name">胶囊隐私防窥模式</div>
+                <div class="setting-desc">收起胶囊时隐藏具体待办标题，展开才可见</div>
+              </div>
+              <label class="switch">
+                <input id="chkPrivacyBlur" type="checkbox" />
+                <span class="slider"></span>
+              </label>
+            </div>
+
+            <div class="setting-row">
+              <div>
+                <div class="setting-name">锁定胶囊（防误触穿透）</div>
+                <div class="setting-desc">悬停和点击完全穿透；解锁请右键托盘图标</div>
+              </div>
+              <label class="switch">
+                <input id="chkLockCapsule" type="checkbox" />
+                <span class="slider"></span>
+              </label>
+            </div>
+
+            <div class="setting-row">
+              <div>
+                <div class="setting-name">全屏防打扰（自动隐藏）</div>
+                <div class="setting-desc">看视频、放映 PPT 或玩游戏时自动隐藏</div>
+              </div>
+              <label class="switch">
+                <input id="chkHideFullscreen" type="checkbox" checked />
+                <span class="slider"></span>
+              </label>
+            </div>
+
+            <!-- Scene Automation -->
+            <div class="setting-row">
+              <div>
+                <div class="setting-name">场景智能联动</div>
+                <div class="setting-desc">开会时自动隐私防窥，专注时防摸鱼轻提醒</div>
+              </div>
+              <label class="switch">
+                <input id="chkSceneAuto" type="checkbox" />
+                <span class="slider"></span>
+              </label>
+            </div>
+
+            <!-- Global Shortcuts (All empty by default — user configures freely) -->
+            <div class="setting-card-col">
+              <div class="setting-card-top">
+                <div>
+                  <div class="setting-name">全局快捷键</div>
+                  <div class="setting-desc">默认全部留空避免冲突，点击右侧按键即可录制自定义组合键</div>
+                </div>
+                <button id="btnClearAllShortcuts" type="button" class="chip-subtle-btn">全部清空</button>
+              </div>
+              <div id="shortcutList" class="shortcut-list"></div>
+            </div>
+
+            <!-- ==================== 5. 天气、日程与声音提醒 ==================== -->
+            <div class="settings-group-title">天气、日程与声音提醒</div>
+
+            <div class="setting-row">
+              <div>
+                <div class="setting-name">实况天气城市</div>
+                <div class="setting-desc">留空按 IP 自动定位，也可手填如“深圳”</div>
+              </div>
+              <div class="weather-city-box">
+                <input id="inputWeatherCity" type="text" class="dark-input city-input" placeholder="自动定位" maxlength="12" />
+                <button id="refreshWeatherBtn" class="chip-subtle-btn">刷新</button>
+              </div>
+            </div>
+
+            <div class="setting-card-col">
+              <div class="setting-card-top">
+                <div>
+                  <div class="setting-name">实时降雨 / 高温天气预警</div>
+                  <div class="setting-desc">每 10 分钟监测突发降雨、酷暑高温与大风并闪亮提醒</div>
+                </div>
+                <label class="switch">
+                  <input id="chkWeatherAlerts" type="checkbox" checked />
+                  <span class="slider"></span>
+                </label>
+              </div>
+              <div class="glow-customize-row">
+                <span class="setting-desc">高温预警阈值（气温或体感温度达到即提醒）</span>
+                <div id="heatThresholdSeg" class="seg-control seg-mini">
+                  <button type="button" class="seg-btn" data-heat="32">32°</button>
+                  <button type="button" class="seg-btn active" data-heat="34">34°</button>
+                  <button type="button" class="seg-btn" data-heat="36">36°</button>
+                </div>
+              </div>
+              <div class="glow-customize-row">
+                <span class="setting-desc">极端天气语音播报（降雨/台风/高温播报注意事项）</span>
+                <div style="display:flex;align-items:center;gap:8px;flex-shrink:0;">
+                  <button id="btnTestWeatherVoice" type="button" class="chip-subtle-btn" title="试听极端天气语音播报效果">▶ 试听</button>
+                  <label class="switch">
+                    <input id="chkWeatherVoiceAlert" type="checkbox" checked />
+                    <span class="slider"></span>
+                  </label>
+                </div>
+              </div>
+              <div class="glow-customize-row">
+                <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;">
+                  <span class="setting-desc">语音静默时段</span>
+                  <button id="btnQuietStart" type="button" class="offwork-time-pill unified-time-pill" title="点击选择静默开始时间">🕒 <span id="quietStartText">23:00</span></button>
+                  <span class="setting-desc">～</span>
+                  <button id="btnQuietEnd" type="button" class="offwork-time-pill unified-time-pill" title="点击选择静默结束时间">🕒 <span id="quietEndText">07:00</span></button>
+                </div>
+                <label class="switch">
+                  <input id="chkQuietHours" type="checkbox" checked />
+                  <span class="slider"></span>
+                </label>
+              </div>
+            </div>
+
+            <!-- Off-work Countdown -->
+            <div class="setting-card-col">
+              <div class="setting-card-top">
+                <div>
+                  <div class="setting-name">下班倒计时</div>
+                  <div class="setting-desc offwork-desc-single" title="在「倒数日」卡片显示距离下班时间（工作日，自动跳过周末）">倒数日卡片显示下班倒计时 · 自动跳过周末</div>
+                </div>
+                <label class="switch offwork-countdown-switch" title="开启 / 关闭下班倒计时">
+                  <input id="chkOffWorkCountdown" type="checkbox" />
+                  <span class="slider"></span>
+                </label>
+              </div>
+              <div class="attend-time-row">
+                <span class="setting-desc">下班时间</span>
+                <button id="btnOffWorkCountdownTime" type="button" class="offwork-time-pill unified-time-pill" title="点击选择下班时间">🕒 <span id="offWorkCountdownTimeText">18:00</span></button>
+              </div>
+            </div>
+
+            <!-- Attendance Clock-In/Out Reminder -->
+            <div class="setting-card-col">
+              <div class="setting-card-top">
+                <div>
+                  <div class="setting-name">上下班考勤打卡提醒</div>
+                  <div class="setting-desc">工作日到点胶囊轻闪提醒（自动跳过周末与节假日）</div>
+                </div>
+                <label class="switch">
+                  <input id="chkAttendRemind" type="checkbox" />
+                  <span class="slider"></span>
+                </label>
+              </div>
+              <div class="attend-time-row">
+                <span class="setting-desc">上班</span>
+                <button id="btnAttendIn" type="button" class="offwork-time-pill unified-time-pill" title="点击选择上班打卡提醒时间">🕒 <span id="attendInText">08:55</span></button>
+                <span class="setting-desc" style="margin-left:6px;">下班</span>
+                <button id="btnAttendOut" type="button" class="offwork-time-pill unified-time-pill" title="点击选择下班打卡提醒时间">🕒 <span id="attendOutText">18:00</span></button>
+              </div>
+            </div>
+
+            <!-- Daily Morning Briefing -->
+            <div class="setting-card-col">
+              <div class="setting-card-top">
+                <div>
+                  <div class="setting-name">早安播报</div>
+                  <div class="setting-desc offwork-desc-single" title="每天定时语音播报日期、天气与待办，声音跟随下方中文播报音色">每天定时语音播报天气与待办 · 跟随中文播报音色</div>
+                </div>
+                <button id="btnTestBriefing" type="button" class="chip-subtle-btn" title="立即试听早安播报">▶ 试听</button>
+              </div>
+              <div class="attend-time-row offwork-countdown-row">
+                <span class="setting-desc">播报时间</span>
+                <button id="btnBriefingTime" type="button" class="offwork-time-pill unified-time-pill" title="点击选择每日播报时间">🕒 <span id="briefingTimeText">08:00</span></button>
+                <label class="switch offwork-countdown-switch" title="开启 / 关闭每日早安播报">
+                  <input id="chkBriefing" type="checkbox" />
+                  <span class="slider"></span>
+                </label>
+              </div>
+            </div>
+
+            <!-- Edge-TTS Reading Voice Settings (moved from Study page) -->
+            <div id="settingsTtsPanelMount" class="setting-card-col"></div>
+
+            <div class="setting-row">
+              <div>
+                <div class="setting-name">每日循环工作 (<span id="dailyRepeatCount">0</span>项)</div>
+                <div class="setting-desc">每日 00:00 自动重置循环任务为待完成</div>
+              </div>
+              <button id="resetDailyNowBtn" class="chip-subtle-btn">立即重置今日</button>
+            </div>
+
+            <div class="setting-row">
+              <div>
+                <div class="setting-name">整点微光报时</div>
+                <div class="setting-desc">每到整点胶囊边缘轻闪柔和微光提醒</div>
+              </div>
+              <label class="switch">
+                <input id="chkHourlyGlow" type="checkbox" />
+                <span class="slider"></span>
+              </label>
+            </div>
+
+            <div class="setting-row">
+              <div>
+                <div class="setting-name">系统事件灵动弹窗</div>
+                <div class="setting-desc">音量、切歌、U盘插拔、音频设备切换提示</div>
+              </div>
+              <label class="switch">
+                <input id="chkHudToasts" type="checkbox" checked />
+                <span class="slider"></span>
+              </label>
+            </div>
+
+            <!-- Custom Alert Sound (Per-Event Built-in Presets + Local Audio) -->
+            <div class="setting-card-col">
+              <div class="setting-card-top">
+                <div>
+                  <div class="setting-name">场景提示音</div>
+                  <div id="customSoundLabel" class="setting-desc">为消息通知、天气、设备插拔等分别设置音效</div>
+                </div>
+                <div class="setting-btn-row">
+                  <button id="btnTestSound" type="button" class="chip-subtle-btn" title="试听当前场景提示音">▶ 试听</button>
+                  <button id="btnPickSound" type="button" class="chip-subtle-btn" title="为当前选中场景选择本地 .mp3 / .wav">自选音频</button>
+                  <button id="btnResetSound" type="button" class="chip-subtle-btn">恢复默认</button>
+                </div>
+              </div>
+              <div id="soundSceneRow" class="sound-scene-row">
+                <button type="button" class="v3-tab-pill active" data-sscene="message">消息通知</button>
+                <button type="button" class="v3-tab-pill" data-sscene="weather">天气预警</button>
+                <button type="button" class="v3-tab-pill" data-sscene="device">设备插拔</button>
+                <button type="button" class="v3-tab-pill" data-sscene="remind">日程提醒</button>
+                <button type="button" class="v3-tab-pill" data-sscene="alert">异常预警</button>
+              </div>
+              <div id="soundPresetRow" class="sound-preset-row">
+                <button type="button" class="sound-preset-pill" data-spreset="chime">清脆和弦</button>
+                <button type="button" class="sound-preset-pill" data-spreset="wechat">轻灵水滴</button>
+                <button type="button" class="sound-preset-pill" data-spreset="weather">天气警报</button>
+                <button type="button" class="sound-preset-pill" data-spreset="device">设备叮咚</button>
+                <button type="button" class="sound-preset-pill" data-spreset="bell">禅意铃声</button>
+                <button type="button" class="sound-preset-pill" data-spreset="radar">雷达提示</button>
+                <button type="button" class="sound-preset-pill" data-spreset="mute">静音</button>
+              </div>
+              <div class="glow-customize-row">
+                <span class="setting-desc">提示音音量 (<span id="alertSoundVolVal">80</span>%)</span>
+                <input id="alertSoundVolSlider" type="range" min="0" max="100" value="80" class="mini-range" />
+              </div>
+            </div>
+
+            <!-- UI Interaction Feedback Sounds (Click / Toggle / Slider / Page Swipe) -->
+            <div class="setting-card-col">
+              <div class="setting-card-top">
+                <div>
+                  <div class="setting-name">操作交互音效</div>
+                  <div id="uiSfxLabel" class="setting-desc">点击图标、滑动条与切换页面时的细腻反馈音</div>
+                </div>
+                <div class="setting-btn-row">
+                  <button id="btnTestUiSfx" type="button" class="chip-subtle-btn" title="试听当前操作音效">▶ 试听</button>
+                  <button id="btnPickUiSfx" type="button" class="chip-subtle-btn" title="为当前操作选择本地 .mp3 / .wav">自选音频</button>
+                  <label class="switch" title="总开关：开启/关闭所有操作交互音效" style="margin-left:2px;">
+                    <input id="chkUiSfx" type="checkbox" checked />
+                    <span class="slider"></span>
+                  </label>
+                </div>
+              </div>
+              <div id="uiSfxSceneRow" class="sound-scene-row">
+                <button type="button" class="v3-tab-pill active" data-uscene="click">点击按钮</button>
+                <button type="button" class="v3-tab-pill" data-uscene="toggle">开关切换</button>
+                <button type="button" class="v3-tab-pill" data-uscene="slide">滑条拖动</button>
+                <button type="button" class="v3-tab-pill" data-uscene="page">切换页面</button>
+                <button id="btnResetUiSfx" type="button" class="chip-subtle-btn" style="margin-left:auto;height:24px;padding:0 8px;font-size:10.5px;">恢复默认</button>
+              </div>
+              <div id="uiSfxPresetRow" class="sound-preset-row">
+                <button type="button" class="sound-preset-pill" data-upreset="tap">轻脆微点</button>
+                <button type="button" class="sound-preset-pill" data-upreset="pop">气泡轻弹</button>
+                <button type="button" class="sound-preset-pill" data-upreset="tick">表冠刻度</button>
+                <button type="button" class="sound-preset-pill" data-upreset="whoosh">轻风切页</button>
+                <button type="button" class="sound-preset-pill" data-upreset="mech">机械键轴</button>
+                <button type="button" class="sound-preset-pill" data-upreset="drop">清润水珠</button>
+                <button type="button" class="sound-preset-pill" data-upreset="mute">静音</button>
+              </div>
+              <div class="glow-customize-row">
+                <span class="setting-desc">交互音音量 (<span id="uiSfxVolVal">75</span>%)</span>
+                <input id="uiSfxVolSlider" type="range" min="0" max="100" value="75" class="mini-range" />
+              </div>
+            </div>
+
+            <!-- ==================== 6. AI 服务配置 ==================== -->
+            <div class="settings-group-title">AI 服务配置</div>
+            <div id="settingsAiPanelMount" class="setting-card-col"></div>
+
+            <!-- ==================== 7. 数据、中转站与启动 ==================== -->
+            <div class="settings-group-title">数据、中转站与启动</div>
+
+            <div class="setting-row">
+              <div>
+                <div class="setting-name">剪贴板自动历史 (10条)</div>
+                <div class="setting-desc">自动记录最近复制文本，中转站一键回填</div>
+              </div>
+              <label class="switch">
+                <input id="chkClipHistory" type="checkbox" checked />
+                <span class="slider"></span>
+              </label>
+            </div>
+
+            <div class="setting-row">
+              <div>
+                <div class="setting-name">截图存中转站</div>
+                <div class="setting-desc">截图后关闭捕获、弹窗一键存入或自动存入中转站</div>
+              </div>
+              <div class="seg-control seg-mini">
+                <button class="seg-btn shot-mode-btn" data-mode="off">关</button>
+                <button class="seg-btn shot-mode-btn active" data-mode="prompt">提示</button>
+                <button class="seg-btn shot-mode-btn" data-mode="auto">自动</button>
+              </div>
+            </div>
+
+            <!-- Shelf Save Path -->
+            <div class="setting-card-col">
+              <div class="setting-card-top">
+                <div class="setting-name">中转站保存路径</div>
+                <div class="setting-btn-row">
+                  <button id="chooseShelfDirBtn" class="chip-subtle-btn">选择路径</button>
+                  <button id="openShelfDirBtn" class="chip-subtle-btn">打开</button>
+                </div>
+              </div>
+              <div id="shelfPathDisplay" class="path-box" title="">--</div>
+            </div>
+
+            <!-- Shelf Auto-Clean -->
+            <div class="setting-row">
+              <div>
+                <div class="setting-name">中转站过期自动清理</div>
+                <div class="setting-desc">启动时自动清理超过期限的临时中转文件</div>
+              </div>
+              <div id="shelfCleanSeg" class="seg-control seg-mini">
+                <button type="button" class="seg-btn active" data-days="0">关闭</button>
+                <button type="button" class="seg-btn" data-days="7">7天</button>
+                <button type="button" class="seg-btn" data-days="30">30天</button>
+              </div>
+            </div>
+
+            <div class="setting-row">
+              <div>
+                <div class="setting-name">开机自动启动</div>
+                <div class="setting-desc">登录 Windows 后自动悬浮在桌面</div>
+              </div>
+              <label class="switch">
+                <input id="chkAutoStart" type="checkbox" />
+                <span class="slider"></span>
+              </label>
+            </div>
+
+            <!-- Data Save Path -->
+            <div class="setting-card-col">
+              <div class="setting-card-top">
+                <div class="setting-name">数据保存路径</div>
+                <div class="setting-btn-row">
+                  <button id="chooseDataDirBtn" class="chip-subtle-btn">更换路径</button>
+                  <button id="openDataDirBtn" class="chip-subtle-btn">打开</button>
+                </div>
+              </div>
+              <div id="dataPathDisplay" class="path-box" title="">--</div>
+            </div>
+
+            <!-- Video Library Save Path -->
+            <div class="setting-card-col">
+              <div class="setting-card-top">
+                <div class="setting-name">视频库存放路径</div>
+                <div class="setting-btn-row">
+                  <button id="chooseVideoDirBtn" class="chip-subtle-btn">更换路径</button>
+                  <button id="openVideoDirBtn" class="chip-subtle-btn">打开</button>
+                </div>
+              </div>
+              <div id="videoPathDisplay" class="path-box" title="">--</div>
+            </div>
+
+            <!-- Data Migration Export / Import -->
+            <div class="setting-row">
+              <div>
+                <div class="setting-name">数据迁移备份</div>
+                <div id="migrationStatusText" class="setting-desc">一键打包导出/导入任务、便签、投资、单词/词语、视频原文件与中转站文件 (.zip)</div>
+              </div>
+              <div class="setting-btn-row is-stack">
+                <button id="exportDataBtn" class="chip-subtle-btn">导出备份</button>
+                <button id="importDataBtn" class="chip-subtle-btn">导入迁移</button>
+              </div>
+            </div>
+
+            <!-- Daily Auto Snapshot Restore (7-Day Time Machine) -->
+            <div class="setting-row">
+              <div>
+                <div class="setting-name">7 天数据时光机</div>
+                <div id="snapshotInfoText" class="setting-desc">每日自动留存最近 7 天快照（含单词/词语/视频库），误删一键还原</div>
+              </div>
+              <button id="btnRestoreSnapshot" type="button" class="chip-subtle-btn">时光机恢复</button>
+            </div>
+
+            <!-- ==================== 8. 通知管理 ==================== -->
+            <div class="settings-group-title">通知管理</div>
+
+            <div class="setting-row">
+              <div>
+                <div class="setting-name">胶囊消息通知总开关</div>
+                <div class="setting-desc">关闭后灵动岛不再弹出任何新消息提醒</div>
+              </div>
+              <label class="switch">
+                <input id="chkNotifyMaster" type="checkbox" checked />
+                <span class="slider"></span>
+              </label>
+            </div>
+
+            <div class="setting-row">
+              <div>
+                <div class="setting-name">系统通知（Toast）</div>
+                <div class="setting-desc">Windows 系统级通知在胶囊上提醒</div>
+              </div>
+              <label class="switch">
+                <input id="chkNotifySystem" type="checkbox" checked />
+                <span class="slider"></span>
+              </label>
+            </div>
+
+            <div class="setting-row">
+              <div>
+                <div class="setting-name">系统托盘图标闪烁</div>
+                <div class="setting-desc">托盘图标闪烁检测到的消息（无法识别具体软件，来源显示为「系统托盘消息」）</div>
+              </div>
+              <label class="switch">
+                <input id="chkNotifyTray" type="checkbox" checked />
+                <span class="slider"></span>
+              </label>
+            </div>
+
+            <!-- Semantic Notification Pulse Colors -->
+            <div class="setting-card-col">
+              <div class="setting-card-top">
+                <div>
+                  <div class="setting-name">通知触发呼吸闪色</div>
+                  <div class="setting-desc">点击各项自定义触发时的边缘呼吸闪亮颜色</div>
+                </div>
+                <div class="setting-btn-row">
+                  <button id="btnTestPulseColors" type="button" class="chip-subtle-btn" title="依次试闪预览 5 类通知颜色">▶ 试闪</button>
+                  <button id="btnResetPulseColors" type="button" class="chip-subtle-btn">恢复默认</button>
+                </div>
+              </div>
+              <div id="pulseColorRow" class="pulse-color-row">
+                <button type="button" class="pulse-color-chip" data-pkind="message" title="微信/QQ/飞书未读消息">
+                  <span class="pulse-chip-dot"></span><span>消息</span>
+                </button>
+                <button type="button" class="pulse-color-chip" data-pkind="remind" title="待办提醒/番茄/护眼/休眠">
+                  <span class="pulse-chip-dot"></span><span>提醒</span>
+                </button>
+                <button type="button" class="pulse-color-chip" data-pkind="gold" title="黄金到价预警">
+                  <span class="pulse-chip-dot"></span><span>金价</span>
+                </button>
+                <button type="button" class="pulse-color-chip" data-pkind="success" title="下载完成/截图/打卡/复制">
+                  <span class="pulse-chip-dot"></span><span>完成</span>
+                </button>
+                <button type="button" class="pulse-color-chip" data-pkind="alert" title="断网/低电量系统提醒">
+                  <span class="pulse-chip-dot"></span><span>异常</span>
+                </button>
+              </div>
+            </div>
+
+            <div class="setting-card-col">
+              <div class="setting-card-top">
+                <div>
+                  <div class="setting-name">已安装软件通知开关</div>
+                  <div id="notifyScanStatus" class="setting-desc">正在扫描本机已安装软件…</div>
+                </div>
+              </div>
+              <div class="setting-btn-row is-below">
+                <button id="btnRescanApps" type="button" class="chip-subtle-btn">重新扫描</button>
+                <button id="btnNotifyAllOn" type="button" class="chip-subtle-btn">全部开启</button>
+                <button id="btnNotifyAllOff" type="button" class="chip-subtle-btn">全部关闭</button>
+              </div>
+              <input id="notifyAppSearch" type="text" class="dark-input" placeholder="搜索软件名称…" style="height:30px;margin-top:6px;" />
+              <div id="notifyAppList" class="notify-app-list"></div>
+            </div>
+
+            <div class="settings-footer">
+              <button id="btnSaveUserDefault" type="button" class="btn-subtle" title="将当前所有设置保存为你的专属默认还原点">存为默认</button>
+              <button id="btnResetAllSettings" type="button" class="btn-subtle">重置默认设置</button>
+              <button id="quitAppBtn" class="btn-danger-subtle">退出灵动岛</button>
+            </div>
+            <div class="settings-credit-footer">
+              <div class="credit-main">桌面灵动岛 v2.0 · 署名：路人甲</div>
+              <div class="credit-sub">本地优先 · 数据离线存储 · Windows 10/11 极简桌面效率组件</div>
+            </div>
+          </div>
+        </div>
+
+      </div>
+    </div>
+  </div>
+
+  <script src="app.js"></script>
+  <script src="v2-features.js"></script>
+  <script src="v3-features.js"></script>
+  <script src="study-page.js"></script>
+  <script src="notify-settings.js"></script>
+</body>
+</html>
